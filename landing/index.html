@@ -13,17 +13,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Safe AI — Bezpieczna praca z AI i obsługa incydentów</title>
 
-  <!--
-    Typografia redakcyjna i biznesowo-techniczna:
-    - Newsreader: czytelny szeryf dla tytułów
-    - IBM Plex Sans: przejrzysty krój dla treści biznesowych i operacyjnych
-    - IBM Plex Mono: dane liczbowe, terminy ustawowe i przykłady
-  -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN z niestandardową paletą (jasny: papier archiwalny, ciemny: grafit) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -67,13 +60,10 @@
 </head>
 <body class="bg-paper text-ink dark:bg-obsidian dark:text-chalk font-sans text-base leading-[1.65] antialiased selection:bg-forest/20 selection:text-ink dark:selection:bg-forest-dark/30 dark:selection:text-chalk overflow-x-hidden">
 
-  <!-- ======================================================================= -->
-  <!-- GÓRNA BELKA NAWIGACYJNA                                                 -->
-  <!-- ======================================================================= -->
   <header class="sticky top-0 z-50 bg-paper/95 dark:bg-obsidian/95 border-b border-rule dark:border-obsidian-rule">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
 
-      <!-- Nazwa projektu -->
+     
       <a href="#top" class="flex items-center gap-3 py-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-forest-dark">
         <span class="w-8 h-8 rounded-sm border border-ink dark:border-chalk flex items-center justify-center shrink-0" aria-hidden="true">
           <svg class="w-4 h-4 text-ink dark:text-chalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
@@ -84,7 +74,7 @@
         <span class="font-serif font-semibold text-xl tracking-tight text-ink dark:text-chalk">Safe AI</span>
       </a>
 
-      <!-- Spis sekcji -->
+     
       <nav id="mainNav" class="hidden lg:flex items-center gap-7 text-xs font-mono tracking-wide uppercase text-ink-sec dark:text-chalk-sec" aria-label="Nawigacja główna">
         <a href="#diagnoza" data-i18n="nav_diag" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">01 Ryzyko i prawo</a>
         <a href="#moduly" data-i18n="nav_mod" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">02 Funkcje</a>
@@ -93,7 +83,7 @@
         <a href="#sektory" data-i18n="nav_sec" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">05 Zastosowania</a>
       </nav>
 
-      <!-- Kontrolki: język PL/EN, motyw Jasny/Ciemny, główny przycisk CTA -->
+    
       <div class="flex items-center gap-2">
         <div id="langGroup" class="inline-flex rounded border border-rule dark:border-obsidian-rule bg-paper-alt dark:bg-obsidian-alt p-0.5" role="group" aria-label="Wybór języka">
           <button type="button" id="btnLangPL" onclick="setLanguage('pl')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">
@@ -128,7 +118,6 @@
       </div>
     </div>
 
-    <!-- Rozwijane menu mobilne -->
     <div id="mobileMenu" class="hidden lg:hidden border-t border-rule dark:border-obsidian-rule bg-paper dark:bg-obsidian px-4 py-4 space-y-1">
       <a href="#diagnoza" onclick="closeMobileMenu()" data-i18n="nav_diag" class="block px-3 py-2.5 rounded font-mono text-xs uppercase text-ink-sec dark:text-chalk-sec hover:bg-paper-alt dark:hover:bg-obsidian-alt">01 Ryzyko i prawo</a>
       <a href="#moduly" onclick="closeMobileMenu()" data-i18n="nav_mod" class="block px-3 py-2.5 rounded font-mono text-xs uppercase text-ink-sec dark:text-chalk-sec hover:bg-paper-alt dark:hover:bg-obsidian-alt">02 Funkcje</a>
@@ -145,9 +134,7 @@
   </header>
 
   <main id="top">
-    <!-- ======================================================================= -->
-    <!-- HERO: ASYMETRYCZNY UKŁAD REDAKCYJNY (BEZ PODGLĄDU DZIAŁANIA)            -->
-    <!-- ======================================================================= -->
+ 
     <section class="border-b border-rule dark:border-obsidian-rule">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end">
@@ -178,7 +165,7 @@
             </div>
           </div>
 
-          <!-- Prawa kolumna (4 kolumny): Redakcyjny wykaz 3 kluczowych parametrów -->
+ 
           <div class="lg:col-span-4 border-t-2 border-ink/20 dark:border-chalk/20 divide-y divide-rule dark:divide-obsidian-rule">
             <div class="py-4 flex items-baseline justify-between gap-4">
               <div data-i18n="stat1_val" class="font-mono text-2xl sm:text-3xl font-semibold text-ink dark:text-chalk shrink-0">100%</div>
@@ -198,9 +185,6 @@
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- SEKCJA 01: ZWERYFIKOWANA DIAGNOZA (3+ ŹRÓDŁA) + WYRAŹNA TABELA PRAWA    -->
-    <!-- ======================================================================= -->
     <section id="diagnoza" class="border-b border-rule dark:border-obsidian-rule">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
 
@@ -218,7 +202,7 @@
           </div>
         </div>
 
-        <!-- 4 kluczowe wskaźniki -->
+   
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y-2 border-ink/20 dark:border-chalk/20 divide-y sm:divide-y-0 sm:divide-x divide-rule dark:divide-obsidian-rule mb-16">
           <div class="py-6 sm:pr-6">
             <div class="font-mono text-xs text-crimson dark:text-crimson-dark font-semibold mb-2" data-i18n="k1_meta">43% incydentów z Shadow AI</div>
@@ -257,7 +241,7 @@
           </div>
         </div>
 
-        <!-- TABELA 4 REŻIMÓW REGULACYJNYCH -->
+        
         <div>
           <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
             <h3 data-i18n="reg_heading" class="font-serif font-medium text-2xl sm:text-[1.75rem] text-ink dark:text-chalk">
@@ -329,9 +313,7 @@
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- SEKCJA 02: TRZY MODUŁY KONSOLI                                          -->
-    <!-- ======================================================================= -->
+ 
     <section id="moduly" class="border-b border-rule dark:border-obsidian-rule bg-paper-alt/45 dark:bg-obsidian-alt/35">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
 
@@ -347,7 +329,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-12 border-2 border-ink/20 dark:border-obsidian-rule rounded-md bg-paper-panel dark:bg-obsidian-panel shadow-sm overflow-hidden">
 
-          <!-- Lewy panel nawigacyjny modułów -->
+       
           <div id="moduleTabList" class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-rule dark:border-obsidian-rule divide-y divide-rule dark:divide-obsidian-rule" role="tablist" aria-label="Moduły aplikacji">
             <button type="button" role="tab" aria-selected="true" data-tab="mod1" onclick="selectModuleTab('mod1')" class="js-tab-btn w-full text-left p-5 sm:p-6 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest">
               <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -377,10 +359,9 @@
             </button>
           </div>
 
-          <!-- Prawy panel szczegółów -->
           <div class="lg:col-span-8 p-6 sm:p-8 lg:p-10">
 
-            <!-- MODUŁ 1 -->
+         
             <div id="mod1" role="tabpanel" class="js-tab-panel">
               <h3 data-i18n="m1_h3" class="font-serif text-2xl sm:text-[1.7rem] font-medium leading-snug text-ink dark:text-chalk mb-3">
                 Bezpieczne przygotowanie dokumentów przed wysłaniem do zewnętrznej AI
@@ -416,7 +397,7 @@ OCENA:    ŚCIŚLE POUFNE · Dokumentacja medyczna (Art. 9 RODO)</pre>
               </div>
             </div>
 
-            <!-- MODUŁ 2 -->
+         
             <div id="mod2" role="tabpanel" class="js-tab-panel hidden">
               <h3 data-i18n="m2_h3" class="font-serif text-2xl sm:text-[1.7rem] font-medium leading-snug text-ink dark:text-chalk mb-3">
                 Porządek decyzyjny i pilnowanie terminów w pierwszych godzinach po incydencie
@@ -453,7 +434,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
               </div>
             </div>
 
-            <!-- MODUŁ 3 -->
+        
             <div id="mod3" role="tabpanel" class="js-tab-panel hidden">
               <h3 data-i18n="m3_h3" class="font-serif text-2xl sm:text-[1.7rem] font-medium leading-snug text-ink dark:text-chalk mb-3">
                 Wiarygodny dowód należytej staranności bez magazynowania danych osobowych
@@ -495,9 +476,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- SEKCJA 03: BEZPIECZEŃSTWO Z KONSTRUKCJI                                 -->
-    <!-- ======================================================================= -->
+
     <section id="bezpieczenstwo" class="border-b border-rule dark:border-obsidian-rule">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
@@ -557,9 +536,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- SEKCJA 04: WYRAŹNA TABELA PORÓWNAWCZA Z RYNKIEM                         -->
-    <!-- ======================================================================= -->
+
     <section id="porownanie" class="border-b border-rule dark:border-obsidian-rule bg-paper-alt/45 dark:bg-obsidian-alt/35">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
 
@@ -644,9 +621,6 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- SEKCJA 05: ZASTOSOWANIA SEKTOROWE                                       -->
-    <!-- ======================================================================= -->
     <section id="sektory" class="border-b border-rule dark:border-obsidian-rule">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
 
@@ -721,9 +695,6 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- ZAMKNIĘCIE I PRZEJŚCIE DO APLIKACJI                                     -->
-    <!-- ======================================================================= -->
     <section class="bg-paper-alt dark:bg-obsidian-alt">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -750,9 +721,6 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
     </section>
   </main>
 
-  <!-- ======================================================================= -->
-  <!-- STOPKA                                                                  -->
-  <!-- ======================================================================= -->
   <footer class="border-t border-rule dark:border-obsidian-rule bg-paper dark:bg-obsidian">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-xs text-ink-muted dark:text-chalk-muted">
       <div data-i18n="footer_left">Safe AI · Projekt autorski · Lokalna konsola bezpieczeństwa danych i obsługi incydentów</div>
@@ -760,13 +728,8 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
     </div>
   </footer>
 
-  <!-- ======================================================================= -->
-  <!-- LOGIKA: KONFIGURACJA LINKU, KOMPLETNY SILNIK PL/EN, MOTYW I ZAKŁADKI    -->
-  <!-- ======================================================================= -->
   <script>
-    // =========================================================================
-    // KONFIGURACJA LINKU DO TWOJEJ APLIKACJI (JEDYNE MIEJSCE DO EWENTUALNEJ ZMIANY)
-    // =========================================================================
+
     const APP_URL = "https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai";
 
     // "_blank" -> najbezpieczniejsze dla osadzenia pełnoekranowego w Google Sites
@@ -1191,9 +1154,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       }
     };
 
-    /**
-     * Bezpieczne zapisywanie preferencji (odporne na ograniczenia iframe Google Sites).
-     */
+  
     function safeStorageSet(key, val) {
       try { window.localStorage.setItem(key, val); } catch (e) {}
     }
@@ -1202,9 +1163,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       try { return window.localStorage.getItem(key); } catch (e) { return null; }
     }
 
-    /**
-     * Aktualizuje etykietę i ARIA przycisku motywu zależnie od języka.
-     */
+   
     function updateThemeButtonLabel() {
       const labelEl = document.getElementById("themeLabel");
       const btnEl = document.getElementById("btnThemeToggle");
@@ -1222,9 +1181,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       }
     }
 
-    /**
-     * Kompletny silnik zmiany języka (tłumaczy teksty, HTML i atrybuty ARIA).
-     */
+    
     function setLanguage(lang) {
       try {
         const dict = TRANSLATIONS[lang] || TRANSLATIONS.pl;
@@ -1287,9 +1244,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       }
     }
 
-    /**
-     * Zmiana motywu jasny / ciemny.
-     */
+   
     function applyTheme(theme) {
       try {
         if (theme === "dark") {
@@ -1309,9 +1264,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       applyTheme(isDark ? "light" : "dark");
     }
 
-    /**
-     * Obsługa zakładek trzech modułów.
-     */
+
     function selectModuleTab(tabId) {
       try {
         activeTabId = tabId;
@@ -1342,9 +1295,6 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       }
     }
 
-    /**
-     * Menu mobilne.
-     */
     function toggleMobileMenu() {
       const menu = document.getElementById("mobileMenu");
       const btn = document.getElementById("btnMobileMenu");
@@ -1360,9 +1310,7 @@ Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE 
       if (btn) btn.setAttribute("aria-expanded", "false");
     }
 
-    /**
-     * Inicjalizacja strony po załadowaniu DOM.
-     */
+ 
     window.addEventListener("DOMContentLoaded", () => {
       try {
         document.querySelectorAll(".js-app-link").forEach((link) => {
