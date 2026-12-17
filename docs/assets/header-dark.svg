@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Safe AI — Local-First Air-Gap Privacy and Incident Triage Console">
+  <defs>
+    <pattern id="grid-dark" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E252D" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  
+  <rect width="1200" height="300" fill="#0D1117" />
+  <rect width="1200" height="300" fill="url(#grid-dark)" />
+  <rect x="0.5" y="0.5" width="1199" height="299" fill="none" stroke="#30363D" stroke-width="1" />
+
+  
+  <rect x="0" y="0" width="5" height="300" fill="#2EA043" />
+
+  
+  <line x1="48" y1="54" x2="1152" y2="54" stroke="#21262D" stroke-width="1" />
+  <text x="48" y="38" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.6">LOCAL-FIRST SECURITY CONSOLE  ·  SINGLE-FILE ARCHITECTURE</text>
+  <text x="1152" y="38" text-anchor="end" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" letter-spacing="1.2">CSP: CONNECT-SRC 'NONE'  ·  VOLATILE RAM</text>
+
+  
+  <text x="48" y="138" fill="#F0F6FC" font-family="Georgia, &#39;Times New Roman&#39;, serif" font-size="62" font-weight="600" letter-spacing="-1">Safe AI</text>
+  <text x="48" y="178" fill="#C9D1D9" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" font-size="19">Lokalna anonimizacja dokumentów, klasyfikacja incydentów</text>
+  <text x="48" y="204" fill="#8B949E" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Helvetica, Arial, sans-serif" font-size="16">i kryptograficzny rejestr audytu Zero-PII w jednym pliku HTML.</text>
+
+  
+  <line x1="48" y1="242" x2="660" y2="242" stroke="#21262D" stroke-width="1" />
+  <text x="48" y="268" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" letter-spacing="0.8">RODO  /  DORA  /  NIS2 · KSC  /  EU AI ACT     ·     PL / EN     ·     WCAG 2.2 AA+</text>
+
+  
+  <g transform="translate(712, 76)">
+    <rect x="0" y="0" width="440" height="192" fill="#121820" stroke="#30363D" stroke-width="1" />
+    <rect x="0" y="0" width="440" height="28" fill="#161B22" stroke="#30363D" stroke-width="1" />
+    <text x="14" y="18" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1">BOUNDARY MONITOR  //  0 BYTES EGRESS</text>
+    <circle cx="422" cy="14" r="4" fill="#3FB950" />
+
+    
+    <rect x="18" y="48" width="112" height="58" fill="#0D1117" stroke="#30363D" stroke-width="1" />
+    <text x="74" y="72" text-anchor="middle" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">WEJŚCIE</text>
+    <text x="74" y="91" text-anchor="middle" fill="#F0F6FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" font-weight="600">PDF / DOCX</text>
+
+    
+    <line x1="130" y1="77" x2="160" y2="77" stroke="#3FB950" stroke-width="1.5" />
+    <polygon points="160,73 168,77 160,81" fill="#3FB950" />
+
+    
+    <rect x="168" y="42" width="124" height="70" fill="#0F2417" stroke="#2EA043" stroke-width="1.5" />
+    <text x="230" y="66" text-anchor="middle" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">GUARD O(N)</text>
+    <text x="230" y="85" text-anchor="middle" fill="#F0F6FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">VOLATILE RAM</text>
+    <text x="230" y="101" text-anchor="middle" fill="#7EE787" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="9.5">13 WALIDATORÓW</text>
+
+    
+    <line x1="292" y1="77" x2="316" y2="77" stroke="#3FB950" stroke-width="1.5" />
+    <polygon points="316,73 324,77 316,81" fill="#3FB950" />
+
+    
+    <rect x="324" y="48" width="98" height="58" fill="#0D1117" stroke="#30363D" stroke-width="1" />
+    <text x="373" y="72" text-anchor="middle" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10">WYJŚCIE</text>
+    <text x="373" y="91" text-anchor="middle" fill="#7EE787" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600">[PESEL_1]</text>
+
+    
+    <line x1="18" y1="128" x2="422" y2="128" stroke="#21262D" stroke-width="1" />
+    <rect x="18" y="140" width="194" height="36" fill="#0D1117" stroke="#30363D" stroke-width="1" />
+    <text x="115" y="162" text-anchor="middle" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">TRIAGE: ENISA + SLA 4h/24h/72h</text>
+
+    <rect x="224" y="140" width="198" height="36" fill="#0D1117" stroke="#30363D" stroke-width="1" />
+    <text x="323" y="162" text-anchor="middle" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5">AUDIT: SHA-256 / HMAC · ZERO-PII</text>
+  </g>
+</svg>
