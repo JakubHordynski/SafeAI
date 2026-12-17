@@ -1,243 +1,243 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="docs/assets/header-light.svg">
-  <img alt="Safe AI — Lokalna konsola bezpieczeństwa danych i obsługi incydentów" src="docs/assets/header-light.svg" width="100%">
+  <img alt="Safe AI — Local Data Security and Incident Triage Console" src="docs/assets/header-light.svg" width="100%">
 </picture>
 
 <p align="center">
-  <a href="https://sites.google.com/student.pwr.edu.pl/safeai"><strong>Strona projektu (Google Sites)</strong></a>
+  <a href="https://sites.google.com/student.pwr.edu.pl/safeai"><strong>Project Page (Google Sites)</strong></a>
   &nbsp;&middot;&nbsp;
-  <a href="https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai"><strong>Uruchom wersję demonstracyjną online</strong></a>
+  <a href="https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai"><strong>Launch Online Demo</strong></a>
   <br />
-  <a href="#2-architektura-systemu-i-granica-air-gap">Architektura</a>
+  <a href="#2-system-architecture-and-air-gap-boundary">Architecture</a>
   &nbsp;&middot;&nbsp;
-  <a href="#3-silnik-anonimizacji-i-analizy-ryzyk">Anonimizacja</a>
+  <a href="#3-anonymization-and-risk-analysis-engine">Anonymization</a>
   &nbsp;&middot;&nbsp;
-  <a href="#4-silnik-klasyfikacji-incydentów-triage">Incident Triage</a>
+  <a href="#4-incident-triage-engine">Incident Triage</a>
   &nbsp;&middot;&nbsp;
-  <a href="#5-kryptograficzny-rejestr-audytu-zero-pii">Audyt Zero-PII</a>
+  <a href="#5-zero-pii-cryptographic-audit-ledger">Zero-PII Audit</a>
   &nbsp;&middot;&nbsp;
-  <a href="#6-model-zagrożeń-i-weryfikacja-audytowa">Model zagrożeń</a>
+  <a href="#6-threat-model-and-audit-verification">Threat Model</a>
   &nbsp;&middot;&nbsp;
-  <a href="#8-demonstracja-online-i-wdrożenie-air-gap">Demo i Air-Gap</a>
+  <a href="#8-online-demo-and-air-gap-deployment">Demo &amp; Air-Gap</a>
   &nbsp;&middot;&nbsp;
-  <a href="#10-licencja-i-prawa-autorskie">Licencja</a>
+  <a href="#10-license-and-copyright">License</a>
 </p>
 
 ---
 
-**Safe AI** to własnościowa, samowystarczalna, jednoplikowa konsola przeglądarkowa (*single-file HTML, zero dependencies*) zaprojektowana do pracy w środowiskach o wysokich wymaganiach prywatności, poufności i zgodności regulacyjnej. Całość przetwarzania — od binarnej ekstrakcji dokumentów PDF/Office, przez deterministyczną anonimizację przed użyciem zewnętrznych modeli językowych (LLM) oraz wieloreżimową klasyfikację incydentów cyberbezpieczeństwa, po kryptograficzne rejestrowanie operacji i generowanie raportów PDF 1.4 — zachodzi wyłącznie w ulotnej pamięci operacyjnej RAM urządzenia użytkownika.
+**Safe AI** is a proprietary, self-contained, single-file browser console (*single-file HTML, zero dependencies*) engineered for environments with strict privacy, confidentiality, and regulatory compliance requirements. Every stage of processing — from binary extraction of PDF/Office documents, deterministic anonymization prior to interacting with external Large Language Models (LLMs), and multi-regime cybersecurity incident classification, to cryptographic audit logging and native PDF 1.4 report generation — executes exclusively inside the volatile RAM of the user's device.
 
 > [!IMPORTANT]
-> **Gwarancja techniczna, nie deklaracja:** aplikacja wymusza na poziomie silnika przeglądarki restrykcyjną politykę `Content-Security-Policy: default-src 'none'; connect-src 'none'; object-src 'none'; form-action 'none'` oraz nie wykonuje żadnych zapisów w `localStorage`, `sessionStorage`, `IndexedDB` ani plikach cookie. W wariancie licencjonowanym działa w pełnym trybie offline (`file://`), bez backendu, bez zewnętrznych bibliotek i bez tworzenia nowego procesora danych w rozumieniu RODO.
+> **Technical guarantee, not a policy claim:** the application enforces a strict browser-level `Content-Security-Policy: default-src 'none'; connect-src 'none'; object-src 'none'; form-action 'none'` header and performs zero writes to `localStorage`, `sessionStorage`, `IndexedDB`, or cookies. In its licensed distribution, it operates fully offline (`file://`), with no backend, no external libraries, and without introducing a new data processor under the GDPR.
 
 > [!CAUTION]
-> **Oprogramowanie własnościowe (*All Rights Reserved*):** Niniejsze repozytorium pełni wyłącznie rolę publicznej dokumentacji technicznej i wizytówki projektu. Kod źródłowy aplikacji utrzymywany jest w prywatnym repozytorium. Zabrania się kopiowania, modyfikowania, rozpowszechniania i wdrażania oprogramowania lub jego dokumentacji bez uprzedniej pisemnej zgody autora. Szczegóły znajdują się w pliku [`LICENSE`](./LICENSE) oraz w sekcji [10. Licencja i prawa autorskie](#10-licencja-i-prawa-autorskie).
+> **Proprietary Software (*All Rights Reserved*):** This repository serves exclusively as public technical documentation and a project showcase. The application source code is maintained in a private repository. Copying, modifying, distributing, or deploying the software or its documentation without prior explicit written permission from the author is prohibited. See [`LICENSE`](./LICENSE) and [Section 10. License and Copyright](#10-license-and-copyright) for full terms.
 
 ---
 
-## 1. Kontekst rynkowy i regulacyjny (2025–2026)
+## 1. Market and Regulatory Context (2025–2026)
 
-Projekt odpowiada na jednoczesne zderzenie trzech zjawisk w Polsce i Unii Europejskiej: niekontrolowanej adopcji narzędzi generatywnej AI (*Shadow AI*), skokowego wzrostu liczby ataków ransomware oraz kumulacji czterech nakładających się reżimów prawnych (**RODO, DORA, NIS2/KSC, EU AI Act**).
+Safe AI addresses the simultaneous convergence of three pressures across Poland and the European Union: unmanaged generative AI adoption (*Shadow AI*), a sharp surge in ransomware attacks, and the overlap of four strict legal frameworks (**GDPR, DORA, NIS2/KSC, and the EU AI Act**).
 
-| Obszar | Zweryfikowany wskaźnik (2025–2026) | Implikacja operacyjna | Źródło |
+| Domain | Verified Metric (2025–2026) | Operational Implication | Source |
 | :--- | :--- | :--- | :--- |
-| **Koszt naruszeń i Shadow AI** | **4,99 mln USD** (+12% r/r); **43%** incydentów z udziałem Shadow AI; **68%** firm bez polityk zarządzania AI | Samo zakazywanie AI wypycha pracowników na prywatne konta bez DPA | *IBM Cost of a Data Breach 2026* |
-| **Wycieki w promptach** | **39,7%** transferów danych do narzędzi AI zawiera informacje wrażliwe | Konieczność lokalnej redakcji *przed* wklejeniem tekstu do LLM | *Cyberhaven AI Risk Report 2026* |
-| **Skala cyberataków w Polsce** | **260 783** unikalne incydenty (+152% r/r); **179** ataków ransomware | Presja czasu w pierwszych godzinach ataku w szpitalach, JST i MŚP | *Raport Roczny CERT Polska 2025* |
-| **Egzekucja RODO w Polsce** | **64,4 mln zł** kar (+363% r/r); **22 435** zgłoszonych naruszeń (+51% r/r) | Wysokie ryzyko kar za spóźnione lub niespójne zgłoszenia (Art. 33–34) | *Podsumowanie UODO 2025* |
-| **Luka kadrowa i budżetowa** | **72%** polskich szkół bez dedykowanego informatyka; komercyjne DLP: **42–60 USD/os./mies.** | Potrzeba narzędzia klasy *zero-infrastructure, zero-IT, BYOD-ready* | *Raport „Cyfrowa Szkoła 2026”* |
+| **Breach Costs & Shadow AI** | **$4.99M** avg. breach cost (+12% YoY); **43%** of incidents involve Shadow AI; **68%** of organizations lack AI governance policies | Blanket AI bans push employees onto personal accounts without a DPA | *IBM Cost of a Data Breach 2026* |
+| **Sensitive Data in Prompts** | **39.7%** of data transfers to AI tools contain sensitive or regulated information | Requires local redaction *before* pasting content into any external LLM | *Cyberhaven AI Risk Report 2026* |
+| **Cyberattack Volume (Poland)** | **260,783** unique incidents (+152% YoY); **179** confirmed ransomware attacks | Extreme time pressure during the initial hours of an attack in hospitals, municipalities, and SMEs | *CERT Polska Annual Report 2025* |
+| **GDPR Enforcement (Poland)** | **64.4M PLN** in fines (+363% YoY); **22,435** reported personal data breaches (+51% YoY) | High financial exposure for late, incomplete, or inconsistent Art. 33–34 notifications | *UODO Annual Summary 2025* |
+| **Staffing & Budget Gap** | **72%** of Polish schools lack a dedicated IT specialist; enterprise DLP costs **$42–60/user/month** | Urgent need for a *zero-infrastructure, zero-IT, BYOD-ready* tool | *“Digital School 2026” Report* |
 
-### Zidentyfikowane problemy operacyjne, które adresuje Safe AI
-1. **Brak bezpiecznego pomostu między dokumentem a LLM:** pracownicy wklejają umowy, dokumentację medyczną, dane kadrowe i konfiguracje IT bezpośrednio do chmurowych czatów AI, nie mając narzędzia pozwalającego odwracalnie zanonimizować dane po swojej stronie.
-2. **Paraliż decyzyjny w pierwszych godzinach po incydencie:** zespoły bez dedykowanego działu GRC/SOC nie potrafią szybko rozstrzygnąć kolizji regulacyjnych (np. *lex specialis* DORA względem NIS2, różnica między zegarem technicznym $T_0$ a zegarem $T_{0,\text{RODO}}$) ani wiarygodnie udokumentować oceny ryzyka ENISA.
-3. **Ryzyko łańcucha dostaw (*supply-chain*) i procesorów danych:** wdrożenie klasycznych narzędzi SaaS DLP wymaga wielomiesięcznych audytów dostawcy, umów powierzenia (DPA), agentów MDM oraz stałych opłat subskrypcyjnych za stanowisko.
+### Core Operational Challenges Addressed
+1. **No safe bridge between sensitive documents and LLMs:** Staff routinely paste contracts, medical records, HR files, and IT configurations into cloud AI chats because they lack a frictionless, reversible client-side redaction layer.
+2. **Decision paralysis during the golden hours of an incident:** Teams without a dedicated GRC/SOC function struggle to resolve regulatory collisions (e.g., DORA *lex specialis* superseding NIS2, or tracking the technical $T_0$ clock separately from $T_{0,\text{GDPR}}$) and produce defensible ENISA risk assessments under tight statutory deadlines.
+3. **Supply-chain and sub-processor overhead:** Deploying conventional SaaS DLP tools demands lengthy vendor security audits, Data Processing Agreements (DPAs), MDM endpoint agents, and recurring per-seat licensing fees.
 
 ---
 
-## 2. Architektura systemu i granica Air-Gap
+## 2. System Architecture and Air-Gap Boundary
 
-Zamiast klasycznego modelu klient–serwer, cały system (parsery formatów binarnych, deterministyczny silnik redakcji, reguły kolizyjne prawa, kryptografia RFC 6234 oraz generator PDF 1.4) został zaimplementowany bez zewnętrznych zależności i kompilowany jest do pojedynczego artefaktu HTML. Taka architektura:
-- całkowicie eliminuje wektor ataków na zewnętrzne pakiety (*supply-chain / CDN compromise*),
-- pozwala audytorowi zweryfikować integralność całego oprogramowania pojedynczą sumą kontrolną **SHA-256**,
-- nie wymaga serwera aplikacyjnego, bazy danych, instalatora ani uprawnień administratora systemu,
-- umożliwia uruchomienie na odizolowanych stacjach roboczych (*Air-Gap*) bez dostępu do sieci.
+Rather than relying on a traditional client–server stack, the entire system — binary format parsers, deterministic redaction engine, legal collision logic, RFC 6234 cryptography, and native PDF 1.4 generator — is built with zero external dependencies and compiled into a single HTML artifact. This architecture:
+- eliminates third-party package and CDN supply-chain attack vectors,
+- allows auditors to verify the integrity of the entire application via a single **SHA-256** checksum,
+- requires no application server, database, installer, or OS administrator privileges,
+- supports immediate deployment on physically air-gapped workstations.
 
 ```mermaid
 flowchart TB
-    subgraph HOST ["Urządzenie użytkownika — Środowisko odizolowane (CSP connect-src 'none')"]
+    subgraph HOST ["User Device — Isolated Execution Boundary (CSP connect-src 'none')"]
         direction TB
-        IN["Dokument źródłowy<br/>PDF · DOCX · XLSX · PPTX · ODT · RTF · EML · CSV · ZIP"]
+        IN["Source Document<br/>PDF · DOCX · XLSX · PPTX · ODT · RTF · EML · CSV · ZIP"]
         
-        subgraph RAM ["Ulotna pamięć operacyjna RAM (0 zapisów na dysk / Storage)"]
+        subgraph RAM ["Volatile RAM Only (0 Disk / Browser Storage Writes)"]
             direction TB
-            MAGIC["Detektor Magic Bytes + Dekoder UTF-8 / UTF-16 / Win-1250 / ISO-8859-2<br/>Własne parsery w czystym JS (limity anty-PDF-bomb i anty-ZIP-bomb)"]
+            MAGIC["Magic Bytes Detector + UTF-8 / UTF-16 / Win-1250 / ISO-8859-2 Decoder<br/>Pure-JS Binary Parsers (Anti-PDF-Bomb & Anti-ZIP-Bomb Limits)"]
             
-            subgraph M1 ["Moduł 1 — Anonimizacja i Analiza Ryzyk"]
-                GUARD["Silnik deterministyczny O(N)<br/>Mapa bitowa zajętości · ~40 kategorii · 13 walidatorów"]
-                RISK["Klasyfikator poufności + Analizator EU AI Act / RODO<br/>Detekcja negacji kontekstowej (okno 80 znaków wstecz)"]
-                VAULT["Skarbiec Tokenów + Korekta HIL<br/>Mapowanie 1:1 (ukryte w @media print)"]
+            subgraph M1 ["Module 1 — Anonymization & Risk Analysis"]
+                GUARD["Deterministic O(N) Engine<br/>Occupancy Bitmap · ~40 Categories · 13 Validators"]
+                RISK["Confidentiality Classifier + EU AI Act / GDPR Analyzer<br/>Contextual Negation Detection (80-char Lookback Window)"]
+                VAULT["Token Vault + HIL Correction<br/>1:1 Mapping (Hidden in @media print)"]
             end
 
-            subgraph M2 ["Moduł 2 — Incident Triage"]
-                TRIAGE["Silnik wieloreżimowy (6 jurysdykcji · 5 profili)<br/>Zegary T0 / T0_RODO · Lex specialis DORA · ENISA"]
-                DRAFTS["Generator 6 szkiców Zero-PII<br/>CSIRT 24h/72h · DORA/KNF · UODO · Art. 34 (mObywatel) · RCA"]
+            subgraph M2 ["Module 2 — Incident Triage"]
+                TRIAGE["Multi-Regime Engine (6 Jurisdictions · 5 Entity Profiles)<br/>T0 / T0_GDPR Clocks · DORA Lex Specialis · ENISA"]
+                DRAFTS["6 Zero-PII Notification Drafts<br/>CSIRT 24h/72h · DORA/KNF · DPA/UODO · Art. 34 · RCA"]
             end
 
-            subgraph M3 ["Moduł 3 — Kryptograficzny Rejestr Audytu Zero-PII"]
-                LEDGER["Kolejka audytowa (auditQueue) + Kanoniczny JSON<br/>Łańcuch SHA-256 / opcjonalny podpis HMAC-SHA256"]
-                EXPORT["Eksporter: JSON · CSV (anty-Formula Injection) · Native PDF 1.4"]
+            subgraph M3 ["Module 3 — Zero-PII Cryptographic Audit Ledger"]
+                LEDGER["Audit Queue (auditQueue) + Canonical JSON<br/>SHA-256 Chain / Optional HMAC-SHA256 Signing"]
+                EXPORT["Exporters: JSON · CSV (Anti-Formula Injection) · Native PDF 1.4"]
             end
 
-            REID["Lokalny moduł Re-ID<br/>Odtwarzanie oryginałów wyłącznie w RAM"]
+            REID["Local Re-ID Module<br/>Restores Originals Exclusively in RAM"]
         end
 
-        PURGE["purgeAllVolatileRam()<br/>Dwuetapowe zerowanie struktur + nowe ziarno CSPRNG"]
+        PURGE["purgeAllVolatileRam()<br/>Two-Stage Structure Zeroing + Fresh CSPRNG Seed"]
     end
 
-    LLM["Zewnętrzny model LLM<br/>(ChatGPT · Claude · Gemini)"]
+    LLM["External LLM<br/>(ChatGPT · Claude · Gemini)"]
 
     IN --> MAGIC --> GUARD
     GUARD --> RISK
     GUARD --> VAULT
-    GUARD -. "wyłącznie metadane i prefiksy SHA-256" .-> LEDGER
-    M1 -- "eskalacja bez PII" --> TRIAGE
+    GUARD -. "metadata & SHA-256 prefixes only" .-> LEDGER
+    M1 -- "PII-free escalation" --> TRIAGE
     TRIAGE --> DRAFTS
-    TRIAGE -. "wyłącznie metadane i wynik ENISA" .-> LEDGER
+    TRIAGE -. "metadata & ENISA score only" .-> LEDGER
     LEDGER --> EXPORT
 
-    GUARD == "Zanonimizowany prompt<br/>[OSOBA_1], [PESEL_1]" ==> LLM
-    LLM == "Odpowiedź z tokenami" ==> REID
-    VAULT -. "lokalna mapa" .-> REID
-    PURGE -. "nieodwracalne czyszczenie" .-> RAM
+    GUARD == "Anonymized Prompt<br/>[PERSON_1], [PESEL_1]" ==> LLM
+    LLM == "Tokenized Response" ==> REID
+    VAULT -. "local map" .-> REID
+    PURGE -. "irreversible wipe" .-> RAM
 ```
 
-### Rozdział wersji demonstracyjnej i artefaktu licencyjnego
-- **Wersja demonstracyjna online (Google Sites):** przeznaczona do zapoznania się z możliwościami konsoli, uruchomienia 20 wbudowanych scenariuszy szkoleniowych oraz weryfikacji braku ruchu sieciowego w `DevTools`. Ze względu na ochronę własności intelektualnej kod osadzony online jest zminifikowany i zobfuskowany.
-- **Wersja produkcyjna Air-Gap (licencjonowana):** pojedynczy, samowystarczalny artefakt `SafeAI.html` dostarczany uprawnionym podmiotom wraz z sumą kontrolną SHA-256; możliwość niezależnego audytu pełnego kodu źródłowego na podstawie odrębnej umowy licencyjnej / NDA.
+### Separation of Online Demo vs. Licensed Artifact
+- **Online Demo (Google Sites):** Designed for functional evaluation, running the 20 built-in training scenarios, and verifying zero network egress in `DevTools`. To protect intellectual property, the embedded online build is minified and obfuscated.
+- **Licensed Air-Gap Build:** A standalone `SafeAI.html` artifact delivered to authorized organizations together with its official SHA-256 checksum; independent review of the readable source code is available under a separate commercial license or NDA.
 
 ---
 
-## 3. Silnik anonimizacji i analizy ryzyk
+## 3. Anonymization and Risk Analysis Engine
 
-### Przykład działania w pamięci RAM (z ekstrakcją ukrytych danych)
+### In-Memory Redaction Example (Including Hidden PDF Metadata)
 
-Poniższy blok `diff` ilustruje deterministyczną transformację dokumentu wejściowego przed przekazaniem go do zewnętrznego modelu językowego — z uwzględnieniem odmiany polskich imion i nazwisk przez przypadki, walidacji sumy kontrolnej PESEL oraz odczytu ukrytych hiperłączy z warstwy adnotacji PDF (`/URI`):
+The `diff` below demonstrates deterministic local transformation prior to submitting text to an external LLM — including Polish grammatical case declensions (`Jan Kowalski` / `Jana Kowalskiego`), PESEL checksum validation, and extraction of hidden links embedded in PDF `/URI` annotation layers:
 
 ```diff
-- Pacjent: Jan Kowalski (karta Jana Kowalskiego), PESEL 85041201234
-- Rozpoznanie: ICD-10: F32.1 | Konto zwrotu: PL61109010140000071219812874
-- Kontakt: +48 601 222 333 | Link ukryty w adnotacji PDF (/URI): mailto:jan.kowalski@firma.pl
-+ Pacjent: [OSOBA_1] (karta [OSOBA_1]), PESEL [PESEL_1]
-+ Rozpoznanie: [ZDROWIE_ART9_1] | Konto zwrotu: [IBAN_1]
-+ Kontakt: [TELEFON_1] | Link ukryty w adnotacji PDF (/URI): [EMAIL_1]
+- Patient: Jan Kowalski (record of Jana Kowalskiego), PESEL 85041201234
+- Diagnosis: ICD-10: F32.1 | Refund account: PL61109010140000071219812874
+- Contact: +48 601 222 333 | Link hidden in PDF annotation (/URI): mailto:jan.kowalski@company.pl
++ Patient: [PERSON_1] (record of [PERSON_1]), PESEL [PESEL_1]
++ Diagnosis: [HEALTH_ART9_1] | Refund account: [IBAN_1]
++ Contact: [PHONE_1] | Link hidden in PDF annotation (/URI): [EMAIL_1]
 ```
 
-Po wygenerowaniu odpowiedzi przez zewnętrzny model językowy użytkownik wkleja ją do lokalnej zakładki **Odtwarzanie (Re-ID)**. Tokeny (`[OSOBA_1]`, `[IBAN_1]` itd.) są zamieniane z powrotem na pierwotne wartości ze Skarbca Tokenów wyłącznie w pamięci RAM przeglądarki, bez ponownego kontaktu z zewnętrznym serwisem.
+Once the external LLM returns its output, the user pastes the response into the local **Re-Identification (Re-ID)** tab. Tokens (`[PERSON_1]`, `[IBAN_1]`, etc.) are mapped back to their original values directly from the in-memory Token Vault without any further network interaction.
 
-### Kluczowe mechanizmy inżynierskie Modułu 1
+### Core Engineering Mechanisms (Module 1)
 
-- **Rozwiązywanie kolizji dopasowań w czasie liniowym $O(N)$:** nakładające się wykrycia (np. ciąg cyfr wewnątrz dłuższego identyfikatora lub numer telefonu mylony z numerem konta) są rozstrzygane deterministycznie za pomocą mapy bitowej zajętości znaków według hierarchii priorytetów kategorii oraz długości dopasowania.
-- **Konfiguracja branżowa i pętla Human-in-the-Loop (HIL):**
-  - **4 presety operacyjne:** *Standardowy*, *Maksymalny*, *HR i Medycyna*, *IT/DevOps*.
-  - **3 tryby redakcji:** odwracalne tokeny mapowane 1:1 (do pracy z LLM i Re-ID), trwała cenzura blokowa oraz maskowanie częściowe.
-  - **Inspektor Kolumn CSV/TSV:** strukturalne rozpoznawanie arkuszy tekstowych pozwalające zanonimizować wybrane kolumny jednym kliknięciem.
-  - **Korekta ręczna w Skarbcu:** operator może ręcznie dodać pominiętą frazę lub wykluczyć fałszywy alarm; zmiana generuje zbiorczy wpis korekty HIL w kryptograficznym rejestrze audytu (bez zapisywania treści danych).
-- **Klasyfikator poufności i analizator EU AI Act / RODO z detekcją negacji kontekstowej:**
-  - Automatycznie flaguje przesłanki zakazanych praktyk z **Art. 5 EU AI Act**, systemów wysokiego ryzyka z **Załącznika III** oraz danych szczególnych kategorii i wyroków z **Art. 8–10 RODO**.
-  - Analizuje okno do **80 znaków wstecz** w obrębie klauzuli pod kątem wyrażeń przeczących (np. *„nie stosujemy”*, *„zakazujemy”*, *„wykluczamy”*, *„prohibit”*), ograniczając fałszywe alarmy przy skanowaniu polityk zgodności, regulaminów i umów.
-- **Reguły niestandardowe z ochroną anty-ReDoS:** organizacja może zdefiniować do **50 własnych fraz lub wyrażeń regularnych** (`/regex/`) oraz do **80 wyjątków na białej liście**. Każde wyrażenie przechodzi statyczną analizę bezpieczeństwa (`isSafeUserRegex` — wykrywanie zagnieżdżonych kwantyfikatorów i katastrofalnego nawrotu) oraz podlega twardemu limitowi wykonania **80 ms na regułę**.
+- **Linear-Time $O(N)$ Overlap Resolution:** Overlapping detections (e.g., a phone number nested inside a longer account identifier or an arbitrary digit sequence resembling a national ID) are resolved deterministically using a character-occupancy bitmap ordered by category priority and match length.
+- **Industry Presets & Human-in-the-Loop (HIL) Controls:**
+  - **4 Operational Presets:** *Standard*, *Maximum*, *HR & Healthcare*, and *IT/DevOps*.
+  - **3 Redaction Modes:** reversible 1:1 tokens (for LLM workflows and Re-ID), permanent block redaction, and partial masking.
+  - **CSV/TSV Column Inspector:** structured tabular parsing enabling one-click masking of entire columns.
+  - **Manual Vault Overrides:** operators can manually add missed phrases or dismiss false positives; every manual adjustment records a consolidated HIL correction entry in the cryptographic audit ledger without storing raw PII.
+- **Confidentiality Classifier & EU AI Act / GDPR Analyzer with Contextual Negation:**
+  - Automatically flags potential indicators of **EU AI Act Art. 5** prohibited practices, **Annex III** high-risk AI systems, and **GDPR Art. 8–10** special category / criminal offense data.
+  - Inspects a lookback window of up to **80 characters** within the active clause for negation constructs (e.g., *"we do not use"*, *"prohibited"*, *"nie stosujemy"*, *"zakazujemy"*), eliminating false positives when scanning compliance policies and internal regulations.
+- **Custom Organizational Rules with Anti-ReDoS Defense:** Supports up to **50 custom phrases or regular expressions** (`/regex/`) and up to **80 whitelist exceptions**. Every user regex undergoes static safety validation (`isSafeUserRegex` — rejecting nested quantifiers and catastrophic backtracking patterns) and is bound by a hard **80 ms per-rule execution cap**.
 
 <details>
-<summary><strong>Specyfikacja techniczna: 13 walidatorów matematycznych i ~40 kategorii danych</strong></summary>
+<summary><strong>Technical Specification: 13 Mathematical Validators and ~40 Data Categories</strong></summary>
 
 <br/>
 
-| Grupa | Wykrywane byty i mechanizm weryfikacji |
+| Group | Detected Entities & Verification Mechanism |
 | :--- | :--- |
-| **Identyfikatory z sumą kontrolną (13 walidatorów)** | PESEL (wagi + walidacja zakodowanej daty urodzenia 1800–2299), NIP / VAT (Mod-11), REGON (9 i 14 cyfr), polskie dowody osobiste, IBAN / 26-cyfrowy NRB (Mod-97), karty płatnicze (algorytm Luhna 13–19 cyfr), IPv4 / IPv6 (z odrzucaniem znaczników czasu `HH:MM:SS` i numerów wersji oprogramowania), VIN (ISO 3779), US SSN, IMEI (Luhn), polskie księgi wieczyste (KW), współrzędne GPS. |
-| **Dane medyczne (Art. 9 RODO)** | Kody ICD-10 / ICD-11, numery e-recept, e-skierowań i e-ZLA, identyfikatory NFZ, EKUZ, PWZ, MRN, oznaczenia grup krwi. |
-| **Sekrety IT i DevOps** | Bloki kluczy prywatnych PEM / PGP / SSH, ciągi połączeń baz danych (`postgres://`, `mongodb+srv://`, `mysql://`, `redis://` itp.), tokeny JWT, klucze API (OpenAI, Anthropic, Stripe, AWS, GitHub, Slack i in.), nagłówki `Authorization`, wpisy `.env`, hasła, kody PIN / CVV / OTP. |
-| **Dane osobowe i organizacyjne** | Słowniki imion polskich, ukraińskich i międzynarodowych z automatycznym generowaniem polskich odmian przez przypadki, obsługą tytułów zawodowych/naukowych, wersalików, szyku odwróconego i rozbudowanych list *stopwords*; adresy (PL/US/UK/DE/FR), podmioty z formą prawną, sygnatury akt i umów, kody SWIFT/BIC, adresy portfeli kryptowalutowych. |
+| **Checksum-Validated Identifiers (13 Validators)** | Polish PESEL (weights + embedded birth date validation 1800–2299), NIP / EU VAT (Mod-11), REGON (9 and 14 digits), Polish National ID cards, IBAN / 26-digit Polish NRB (Mod-97), payment cards (Luhn algorithm, 13–19 digits), IPv4 / IPv6 (filtering out `HH:MM:SS` timestamps and software version numbers), VIN (ISO 3779), US SSN, IMEI (Luhn), Polish Land & Mortgage Register numbers (KW), GPS coordinates. |
+| **Healthcare & Medical Data (GDPR Art. 9)** | ICD-10 / ICD-11 diagnostic codes, Polish e-prescription, e-referral, and e-ZLA sick-leave identifiers, NFZ, EHIC (EKUZ), medical license (PWZ), MRN, blood types. |
+| **IT & DevOps Secrets** | PEM / PGP / SSH private key blocks, database connection strings (`postgres://`, `mongodb+srv://`, `mysql://`, `redis://`, etc.), JWT tokens, API keys (OpenAI, Anthropic, Stripe, AWS, GitHub, Slack, etc.), `Authorization` headers, `.env` entries, passwords, PIN / CVV / OTP codes. |
+| **Personal & Organizational Entities** | Polish, Ukrainian, and international name dictionaries with automatic Polish grammatical case declension generation, academic/professional titles, uppercase handling, inverted name order, and extensive *stopwords* lists; street addresses (PL/US/UK/DE/FR), legal entities with corporate suffixes, court/contract case numbers, SWIFT/BIC codes, cryptocurrency wallet addresses. |
 
 </details>
 
 <details>
-<summary><strong>Specyfikacja techniczna: Własne parsery binarne w czystym JS (Zero Dependencies)</strong></summary>
+<summary><strong>Technical Specification: Custom Pure-JS Binary Parsers (Zero Dependencies)</strong></summary>
 
 <br/>
 
-Wszystkie pliki (limit wejściowy: **15 MB / 250 000 znaków**) są identyfikowane nie tylko po rozszerzeniu, lecz także po binarnych sygnaturach (*magic bytes*, m.in. `%PDF`, `PK`, `{\rtf`, `OLE2`), z automatyczną detekcją kodowania (BOM UTF-8/UTF-16, ścisły UTF-8, Windows-1250, ISO-8859-2).
+All uploaded files (global intake cap: **15 MB / 250,000 characters**) are identified via binary file signatures (*magic bytes* such as `%PDF`, `PK`, `{\rtf`, `OLE2`) rather than file extensions alone, paired with automatic character encoding detection (UTF-8/UTF-16 BOM, strict UTF-8, Windows-1250, ISO-8859-2).
 
-- **Parser PDF 1.5+ (czysty JS):** obsługa obiektów pośrednich i strumieni `/ObjStm`, łańcuchów filtrów (`FlateDecode` z własną implementacją RFC 1951 Inflate, `ASCIIHex`, `ASCII85`, `RunLength`, `LZW`, predyktory PNG/TIFF), map znaków `/ToUnicode` (CMap), pełnej tablicy Adobe Glyph List (polskie znaki diakrytyczne i ligatury) oraz macierzy transformacji 2D tekstu (`ctm`, `tm`, `tlm`, zagnieżdżone Form XObjects — usuwanie artefaktów *faux-bold* i sklejania wyrazów).
-  - **Ekstrakcja ukrytych danych:** odczytuje warstwę adnotacji `/URI` (np. ukryte adresy `mailto:`, profile LinkedIn lub linki osadzone pod ikonami w CV).
-  - **Ochrona zasobów:** twarde limity anty-PDF-bomb (maks. **25 000 obiektów**, **500 stron**, **32 MB bufora dekompresji**) oraz jawna diagnostyka plików zaszyfrowanych (`/Encrypt`) i skanów obrazkowych bez warstwy tekstowej.
-- **Parsery pakietów biurowych i archiwów (własny czytnik ZIP):** limity anty-ZIP-bomb (maks. **2 000 wpisów**, **20 MB/plik**, **30 MB łącznie**). Obsługuje `DOCX` (treść, tabele, nagłówki, stopki, przypisy, komentarze oraz zewnętrzne relacje z `.rels`), `XLSX` (arkusze, `sharedStrings`, serializacja TSV), `PPTX` (slajdy + notatki prezentera), `ODT`/`ODS`/`ODP`, `EPUB` i archiwa `ZIP`.
-- **Poczta, formaty tekstowe i starsze binaria:** `EML` (nagłówki RFC 2047, MIME Base64 / Quoted-Printable), `RTF` (polskie znaki `windows-1250`), `HTML`/`XHTML` (usuwanie `<script>`, `<style>`, `<svg>`), `CSV`, `TSV`, `JSON`, `XML`, `YAML`, `MD`, `LOG`, `INI`/`CFG`, `SQL`, `ICS`, `VCF` oraz awaryjna ekstrakcja UTF-16LE ze starszych binarnych `DOC`/`XLS` z jawnym ostrzeżeniem diagnostycznym.
+- **Pure-JS PDF 1.5+ Parser:** Supports indirect objects and `/ObjStm` object streams, filter pipelines (`FlateDecode` via a custom RFC 1951 Inflate implementation, `ASCIIHex`, `ASCII85`, `RunLength`, `LZW`, PNG/TIFF predictors), `/ToUnicode` CMap tables, full Adobe Glyph List mapping (Polish diacritics and ligatures), and 2D text transformation matrices (`ctm`, `tm`, `tlm`, nested Form XObjects — eliminating *faux-bold* duplication and merged-word artifacts).
+  - **Hidden Link Extraction:** Reads `/URI` annotation layers (e.g., `mailto:` links, LinkedIn/GitHub profiles embedded behind icons in resumes).
+  - **Resource Hardening:** Enforces strict anti-PDF-bomb limits (max **25,000 objects**, **500 pages**, **32 MB decompression buffer**) and explicit diagnostics for encrypted PDFs (`/Encrypt`) and image-only scans lacking a text layer.
+- **Office Suite & Archive Parsers (Custom ZIP Reader):** Enforces anti-ZIP-bomb limits (max **2,000 entries**, **20 MB/file**, **30 MB total extracted**). Supports `DOCX` (body text, tables, headers, footers, footnotes, comments, and external `.rels` links), `XLSX` (worksheets, `sharedStrings`, TSV serialization), `PPTX` (slides + speaker notes), `ODT`/`ODS`/`ODP`, `EPUB`, and `ZIP` archives.
+- **Email, Plain Text & Legacy Formats:** `EML` (RFC 2047 headers, MIME Base64 / Quoted-Printable), `RTF` (Windows-1250 Polish character decoding), `HTML`/`XHTML` (stripping `<script>`, `<style>`, `<svg>`), `CSV`, `TSV`, `JSON`, `XML`, `YAML`, `MD`, `LOG`, `INI`/`CFG`, `SQL`, `ICS`, `VCF`, plus fallback UTF-16LE extraction for legacy binary `DOC`/`XLS` files with an explicit diagnostic warning.
 
 </details>
 
 ---
 
-## 4. Silnik klasyfikacji incydentów (Triage)
+## 4. Incident Triage Engine
 
-Moduł 2 porządkuje ścieżkę decyzyjną i terminy ustawowe w pierwszych godzinach po wykryciu incydentu bezpieczeństwa lub naruszenia ochrony danych osobowych. Obsługuje **6 jurysdykcji** (Polska, UE ogólny, Niemcy, Francja, Irlandia, Holandia) oraz **5 profili podmiotów** (podmiot kluczowy NIS2/KSC, podmiot ważny NIS2/KSC, sektor finansowy DORA, administracja publiczna, podmiot komercyjny RODO).
+Module 2 brings structure to statutory timelines and overlapping legal obligations during the first hours following a security incident or personal data breach. It supports **6 jurisdictions** (Poland, EU General, Germany, France, Ireland, Netherlands) and **5 entity profiles** (NIS2/KSC Essential Entity, NIS2/KSC Important Entity, DORA Financial Entity, Public Administration, Commercial GDPR Controller).
 
-### Graf decyzyjny kolizji regulacyjnych i zegarów SLA
+### Regulatory Collision and SLA Decision Graph
 
 ```mermaid
 flowchart LR
-    INC["Wykrycie incydentu<br/>Dwa niezależne zegary:<br/>T0 (techniczny) vs T0_RODO (dane)"] --> SEC{"Profil podmiotu"}
+    INC["Incident Detected<br/>Dual Independent Clocks:<br/>T0 (Technical) vs T0_GDPR (Data)"] --> SEC{"Entity Profile"}
 
-    SEC -- "Sektor finansowy" --> DORA["DORA (od 17.01.2025)<br/>Lex specialis wyłącza NIS2<br/>KNF: 4h → +72h → +1 mies."]
-    SEC -- "Kluczowy / Ważny<br/>(szpital, JST, wodociągi)" --> NIS2["NIS2 / KSC (w PL od 3.04.2026)<br/>CSIRT NASK/GOV/MON (S46)<br/>24h → 72h → +1 mies."]
-    SEC -- "Każdy administrator" --> GDPR{"Naruszenie danych<br/>osobowych?"}
+    SEC -- "Financial Sector" --> DORA["DORA (effective Jan 17, 2025)<br/>Lex specialis supersedes NIS2<br/>KNF/NCA: 4h → +72h → +1 mo."]
+    SEC -- "Essential / Important<br/>(hospital, municipality, utility)" --> NIS2["NIS2 / KSC (PL: Apr 3, 2026)<br/>CSIRT NASK/GOV/MON (S46)<br/>24h → 72h → +1 mo."]
+    SEC -- "Any Controller" --> GDPR{"Personal Data<br/>Breach?"}
 
-    GDPR -- "Tak" --> ENISA["Kalkulator ENISA (2013)<br/>+ test szyfrowania Art. 34(3)(a)<br/>+ test utraty dostępności"]
-    ENISA -- "Ryzyko > niskie" --> UODO["PUODO (Art. 33): 72h od T0_RODO<br/>+ wpis do rejestru Art. 33(5)"]
-    ENISA -- "Wysokie ryzyko" --> SUBJ["Osoby poszkodowane (Art. 34)<br/>Szkic PL + instrukcja PESEL mObywatel"]
+    GDPR -- "Yes" --> ENISA["ENISA (2013) Calculator<br/>+ Art. 34(3)(a) Encryption Test<br/>+ Availability Loss Check"]
+    ENISA -- "Risk > Low" --> UODO["DPA / PUODO (Art. 33): 72h from T0_GDPR<br/>+ Internal Breach Register Art. 33(5)"]
+    ENISA -- "High Risk" --> SUBJ["Data Subjects (Art. 34)<br/>Draft Notice + PESEL mObywatel Guide"]
 
-    INC --> AI{"System AI wysokiego<br/>ryzyka (Zał. III)?"}
-    AI -- "Tak (Art. 73)" --> AIA["EU AI Act / KRiBŚI<br/>2 dni (IK) · 10 dni (zgon) · 15 dni"]
-    AI -- "Nie (Shadow AI)" --> GDPR
+    INC --> AI{"High-Risk AI System<br/>(EU AI Act Annex III)?"}
+    AI -- "Yes (Art. 73)" --> AIA["EU AI Act / National AI Authority<br/>2d (CI) · 10d (Fatality) · 15d"]
+    AI -- "No (Shadow AI)" --> GDPR
 ```
 
-### Metodologia oceny wagi naruszeń ENISA (2013)
+### ENISA (2013) Breach Severity Methodology
 
-Moduł implementuje oficjalny model ilościowy Europejskiej Agencji ds. Cyberbezpieczeństwa (ENISA) w skali **0,25 – 6,00**, rozszerzony o weryfikację przesłanki zwolnienia z Art. 34(3)(a) RODO (potwierdzone silne szyfrowanie przy braku dostępu sprawcy do klucza) z zastrzeżeniem, że szyfrowanie nie zwalnia z oceny ryzyka w przypadku trwałej utraty dostępności danych bez sprawnej kopii zapasowej:
+The module implements the official European Union Agency for Cybersecurity (ENISA) quantitative scoring model on a **0.25 – 6.00** scale, extended with GDPR Art. 34(3)(a) strong-encryption mitigation logic (explicitly disallowing risk exemption when encryption or ransomware results in permanent loss of availability without verified backups):
 
 $$SE = (DPC \times EI) + CB$$
 
-- **$DPC$** (*Data Processing Context*) — kontekst przetwarzania i kategoria naruszonych danych (dane podstawowe, finansowe, behawioralne, szczególne kategorie Art. 9 RODO).
-- **$EI$** (*Ease of Identification*) — łatwość jednoznacznej identyfikacji osoby fizycznej na podstawie ujawnionego zestawu atrybutów.
-- **$CB$** (*Circumstances of Breach*) — okoliczności naruszenia: utrata poufności, integralności, dostępności oraz działanie w złej wierze (*double extortion* / ransomware).
+- **$DPC$** (*Data Processing Context*) — processing context and sensitivity of compromised data categories (basic, financial, behavioral, GDPR Art. 9 special categories).
+- **$EI$** (*Ease of Identification*) — how readily a natural person can be uniquely identified from the exposed attributes.
+- **$CB$** (*Circumstances of Breach*) — loss of confidentiality, integrity, or availability, plus malicious intent indicators (*double extortion* / ransomware).
 
-### Generowane artefakty zgłoszeniowe (6 szkiców Zero-PII)
+### Generated Reporting Artifacts (6 Zero-PII Drafts)
 
-| Szkic dokumentu | Podstawa prawna / Reżim | Domyślny termin SLA | Zakres i specyfika |
+| Draft Document | Legal Basis / Regime | Default SLA | Scope & Specifics |
 | :--- | :--- | :--- | :--- |
-| **Wczesne ostrzeżenie CSIRT** | NIS2 / KSC (S46) | **24 godziny** od $T_0$ | Wstępna ocena bezprawnego działania i wpływu transgranicznego |
-| **Zgłoszenie incydentu CSIRT** | NIS2 / KSC (CSIRT NASK/GOV/MON) | **72 godziny** od $T_0$ | Aktualizacja wstępnej oceny, wskaźniki kompromitacji, dotkliwość |
-| **Zgłoszenie DORA / KNF** | Rozp. DORA Art. 19 / RTS 2025/301 | **4h → +72h → +1 mies.** | Z uwzględnieniem zasady *lex specialis* wyłączającej dublowanie NIS2 |
-| **Zgłoszenie do organu nadzorczego** | RODO Art. 33 (PUODO / właściwy DPA) | **72 godziny** od $T_{0,\text{RODO}}$ | Wynik kalkulacji ENISA, kategorie danych, środki zaradcze + baza pod rejestr Art. 33(5) |
-| **Zawiadomienie osób fizycznych** | RODO Art. 34 | **Bez zbędnej zwłoki** | Jasny język; w wariancie PL gotowa instrukcja zastrzeżenia numeru PESEL w **mObywatel** i alertów **BIK** |
-| **Raport końcowy (RCA)** | NIS2 / KSC / DORA | **+1 miesiąc** | Analiza przyczyn źródłowych (*Root Cause Analysis*), środki korygujące i wnioski |
+| **CSIRT Early Warning** | NIS2 / KSC (S46) | **24 hours** from $T_0$ | Initial assessment of unlawful/malicious action and cross-border impact |
+| **CSIRT Incident Notification** | NIS2 / KSC (CSIRT NASK/GOV/MON) | **72 hours** from $T_0$ | Updated severity assessment, initial indicators of compromise (IoCs) |
+| **DORA / KNF Notification** | DORA Art. 19 / RTS 2025/301 | **4h → +72h → +1 mo.** | Applies *lex specialis* rule to prevent duplicate NIS2 filing |
+| **Supervisory Authority Notice** | GDPR Art. 33 (PUODO / Lead DPA) | **72 hours** from $T_{0,\text{GDPR}}$ | ENISA score breakdown, data categories, mitigation steps, Art. 33(5) register baseline |
+| **Data Subject Communication** | GDPR Art. 34 | **Without undue delay** | Plain-language notice; PL template includes **mObywatel** PESEL freeze & **BIK** alert guidance |
+| **Final Report (RCA)** | NIS2 / KSC / DORA | **+1 month** | Root Cause Analysis (RCA), remediation controls, and lessons learned |
 
 ---
 
-## 5. Kryptograficzny rejestr audytu Zero-PII
+## 5. Zero-PII Cryptographic Audit Ledger
 
-Każda operacja anonimizacji, zbiorcza korekta HIL oraz kalkulacja triage dopisywana jest do kolejkowanego rejestru (`auditQueue`), tworząc **odporny na manipulację (*tamper-evident*) łańcuch dowodowy** pozbawiony jakichkolwiek danych osobowych:
+Every anonymization pass, consolidated HIL adjustment, and triage calculation is appended to a serialized queue (`auditQueue`), forming a **tamper-evident evidentiary chain** completely free of personal data:
 
 ```mermaid
 flowchart LR
-    G["BLOK GENEZY<br/>CSPRNG 256-bit<br/>(nowy na sesję)"] --> E1["WPIS #1 (Moduł 1)<br/>prevHash = H(Genesis)<br/>SHA-256 / HMAC-SHA256"]
-    E1 --> E2["WPIS #2 (Korekta HIL)<br/>prevHash = H(Wpis #1)<br/>SHA-256 / HMAC-SHA256"]
-    E2 --> E3["WPIS #3 (Triage ENISA)<br/>prevHash = H(Wpis #2)<br/>SHA-256 / HMAC-SHA256"]
-    E3 -. "verifyAuditChain()" .-> OK["Weryfikacja spójności<br/>Zmiana 1 znaku przerywa łańcuch"]
+    G["GENESIS BLOCK<br/>256-bit CSPRNG<br/>(Per-Session Seed)"] --> E1["ENTRY #1 (Module 1)<br/>prevHash = H(Genesis)<br/>SHA-256 / HMAC-SHA256"]
+    E1 --> E2["ENTRY #2 (HIL Override)<br/>prevHash = H(Entry #1)<br/>SHA-256 / HMAC-SHA256"]
+    E2 --> E3["ENTRY #3 (ENISA Triage)<br/>prevHash = H(Entry #2)<br/>SHA-256 / HMAC-SHA256"]
+    E3 -. "verifyAuditChain()" .-> OK["Integrity Verification<br/>Altering 1 byte breaks the chain"]
 ```
 
-Przykładowa struktura pojedynczego rekordu po kanonicznej serializacji JSON (`canonicalStringify`):
+Sample record structure after canonical JSON serialization (`canonicalStringify`):
 
 ```json
 {
@@ -255,98 +255,96 @@ Przykładowa struktura pojedynczego rekordu po kanonicznej serializacji JSON (`c
 }
 ```
 
-- **Hybrydowa kryptografia offline (RFC 6234):** natywne `WebCrypto SubtleCrypto` z pełną zapasową implementacją SHA-256 i HMAC-SHA256 w czystym JavaScript — dzięki czemu podpis i weryfikacja łańcucha działają identycznie także w nieuprzywilejowanym kontekście `file://`, gdzie przeglądarki ograniczają dostęp do części API `SubtleCrypto`.
-- **Własny generator wielostronicowych raportów PDF 1.4:** tworzy lokalnie dokumenty A4 z pełną obsługą polskich znaków (kodowanie Windows-1250) bez bibliotek zewnętrznych (`buildZeroPiiPdfBytes`), bezwarunkowo wykluczając zawartość Skarbca Tokenów, podglądu zmian (Diff), zakładki Re-ID oraz surowego klucza HMAC.
-- **Bezpieczny eksport arkuszy CSV:** eksport z BOM UTF-8 oraz aktywną neutralizacją podatności *CSV Formula Injection* (prefiksowanie apostrofem komórek zaczynających się od `=`, `+`, `-`, `@`, `\t`, `\r`).
-- **Kontrolowane czyszczenie sesji (`purgeAllVolatileRam()`):** dwuetapowe zerowanie struktur w pamięci operacyjnej aplikacji oraz wygenerowanie nowego 256-bitowego ziarna CSPRNG dla kolejnej sesji.
+- **Hybrid Offline Cryptography (RFC 6234):** Uses native `WebCrypto SubtleCrypto` with a full pure-JavaScript fallback for SHA-256 and HMAC-SHA256 — ensuring identical cryptographic signing and verification even in unprivileged `file://` contexts where browsers restrict parts of `SubtleCrypto`.
+- **Native Multi-Page PDF 1.4 Generator:** Builds A4 audit reports locally with full Polish diacritics support (Windows-1250 encoding) and zero external libraries (`buildZeroPiiPdfBytes`), structurally isolating and excluding the Token Vault, Diff preview, Re-ID tab, and raw HMAC key.
+- **Hardened CSV Export:** Generates UTF-8 BOM spreadsheets with active **CSV Formula Injection (DDE)** neutralization (prefixing cells starting with `=`, `+`, `-`, `@`, `\t`, or `\r` with a leading apostrophe).
+- **Controlled Session Wipe (`purgeAllVolatileRam()`):** Two-stage zeroing of in-memory structures followed by regenerating a fresh 256-bit CSPRNG genesis seed for subsequent operations.
 
 ---
 
-## 6. Model zagrożeń i weryfikacja audytowa
+## 6. Threat Model and Audit Verification
 
-Zestawienie wektorów ryzyka adresowanych bezpośrednio w architekturze aplikacji wraz z procedurą niezależnej weryfikacji przez audytora, dział bezpieczeństwa lub Inspektora Ochrony Danych (IOD). Pełny opis granic zaufania i procedury zgłaszania podatności znajduje się w pliku [`SECURITY.md`](./SECURITY.md).
+Summary of key threat vectors mitigated directly inside the application architecture alongside independent verification steps for security auditors and Data Protection Officers (DPOs). For complete trust boundaries and vulnerability reporting procedures, see [`SECURITY.md`](./SECURITY.md).
 
-| Wektor zagrożenia | Zaimplementowany mechanizm obronny | Jak zweryfikować samodzielnie |
+| Threat Vector | Implemented Defense Mechanism | Independent Verification Method |
 | :--- | :--- | :--- |
-| **Wyciek dokumentu do sieci / telemetria** | Nagłówek `CSP: default-src 'none'; connect-src 'none'; form-action 'none'` + brak zewnętrznych fontów, analityki i skryptów | Otwórz `DevTools → Network` podczas przetwarzania pliku; liczba żądań wychodzących z aplikacji wynosi **0** |
-| **Pozostawienie śladów na stacji współdzielonej** | Wyłącznie ulotny RAM; zero wywołań `localStorage`, `sessionStorage`, `IndexedDB` i `cookie` + procedura `purgeAllVolatileRam()` | Sprawdź `DevTools → Application → Storage`; wszystkie magazyny przeglądarki pozostają puste |
-| **Przypadkowe ujawnienie PII na wydruku (Ctrl+P)** | Reguły `@media print` bezwarunkowo ukrywają Skarbiec Tokenów, zakładkę Re-ID, widok Diff i pole klucza HMAC | Wywołaj podgląd wydruku po wykonaniu anonimizacji dokumentu |
-| **Wyciek PII do metadanych rejestru audytu** | Wbudowany Strażnik PII skanuje i oczyszcza pola *„ID sprawy”* i *„Operator”* (nazwiska, e-mail, PESEL, IBAN, tel., IP) przed zapisem | Wpisz syntetyczny numer PESEL lub e-mail w pole *Operator* i sprawdź reakcję walidatora |
-| **Atak złośliwym plikiem (PDF/ZIP bomb, ReDoS)** | Limity obiektów, stron i buforów dekompresji w parserach + walidator `isSafeUserRegex` z twardym limitem 80 ms/regułę | Uruchom wbudowany pakiet autodiagnostyki `runEngineSelfTest` |
-| **Manipulacja logiem audytowym po fakcie** | Kanoniczny łańcuch skrótów `prevHash` (SHA-256 / HMAC-SHA256) weryfikowany wektorami RFC 6234 | Zmodyfikuj dowolny znak w wyeksportowanym pliku JSON i uruchom weryfikację łańcucha |
+| **Document exfiltration / hidden telemetry** | `CSP: default-src 'none'; connect-src 'none'; form-action 'none'` + zero external fonts, analytics, or scripts | Open `DevTools → Network` while processing a file; outbound request count must remain **0** |
+| **Residual traces on shared workstations** | Volatile RAM only; zero calls to `localStorage`, `sessionStorage`, `IndexedDB`, or `cookie` + `purgeAllVolatileRam()` | Inspect `DevTools → Application → Storage`; all browser storage containers remain empty |
+| **Accidental PII exposure when printing (Ctrl+P)** | `@media print` rules unconditionally suppress the Token Vault, Re-ID tab, Diff view, and HMAC key field | Open browser Print Preview immediately after anonymizing a document |
+| **PII leakage into audit metadata fields** | Built-in PII Guard scans and sanitizes *“Case ID”* and *“Operator”* fields (names, emails, PESEL, IBAN, phone, IP) prior to logging | Enter a synthetic PESEL or email in the *Operator* field and verify sanitizer interception |
+| **Malicious document DoS (PDF/ZIP bomb, ReDoS)** | Hard object, page, and decompression buffer caps + `isSafeUserRegex` static guard with 80 ms/rule timeout | Execute the built-in self-diagnostic suite (`runEngineSelfTest`) |
+| **Post-hoc audit log tampering** | Canonical `prevHash` hash chain (SHA-256 / HMAC-SHA256) validated against RFC 6234 test vectors | Modify a single character in an exported JSON ledger and run chain verification |
 
 ---
 
-## 7. Safe AI na tle alternatyw rynkowych
+## 7. Safe AI vs. Market Alternatives
 
-| Kryterium oceny | **Safe AI** | Enterprise DLP (np. Microsoft Purview) | Płatne plany LLM (Business / Team / Ent.) | Darmowe anonimizatory SaaS |
+| Evaluation Criterion | **Safe AI** | Enterprise DLP (e.g., Microsoft Purview) | Paid LLM Tiers (Business / Team / Ent.) | Free SaaS Anonymizers |
 | :--- | :---: | :---: | :---: | :---: |
-| **Model licencyjny i infrastruktura** | **Własnościowy (*All Rights Reserved*)** — 0 kosztów serwerów/chmury; licencja na zapytanie | 42–60 USD/os./mies. + MDM | 20–60+ USD/os./mies. | 0 zł (koszt prywatności danych) |
-| **Miejsce przetwarzania** | **100% lokalnie (RAM + CSP)** | Chmura dostawcy / agenty | Serwery dostawcy (wymaga DPA) | Wysyłka PII na obce serwery |
-| **Polska specyfika (PESEL, odmiany PL)** | **Pełna (13 walidatorów + odmiany PL)** | Wymaga ręcznych reguł SIT | Brak lokalnej anonimizacji | Zwykle rynek EN/US |
-| **Lokalne odtwarzanie LLM (Re-ID)** | **Tak (wyłącznie w RAM)** | Brak | Nie dotyczy (model widzi oryginał) | Rzadko (mapa po stronie serwera) |
-| **Triage RODO / DORA / NIS2 / AI Act** | **Tak (ENISA + 6 szkiców)** | Brak (wymaga GRC/SOAR) | Brak | Brak |
-| **Kryptograficzny audyt Zero-PII** | **Tak (SHA-256 / HMAC + PDF)** | Logi chmurowe | Podstawowe logi (Enterprise) | Brak |
-| **Praca Air-Gap i BYOD bez działu IT** | **Natychmiastowa (`file://` w wersji licencjonowanej)** | Niemożliwa bez Intune/Jamf | Wymaga zarządzania kontami | Wymaga stałego dostępu do sieci |
+| **Licensing & Infrastructure** | **Proprietary (*All Rights Reserved*)** — zero server/cloud cost; licensed on request | $42–60/user/mo. + MDM | $20–60+/user/mo. | Free (paid with data privacy) |
+| **Processing Location** | **100% local (RAM + CSP)** | Vendor cloud / endpoint agents | Vendor servers (requires DPA) | Uploads raw PII to third-party servers |
+| **Polish Specificity (PESEL, PL Declensions)** | **Full (13 validators + PL inflections)** | Requires manual SIT rules | No local anonymization | Typically EN/US-only |
+| **Local LLM Re-Identification (Re-ID)** | **Yes (RAM only)** | None | N/A (model receives raw data) | Rare (mapping stored server-side) |
+| **GDPR / DORA / NIS2 / AI Act Triage** | **Yes (ENISA + 6 drafts)** | None (requires separate GRC/SOAR) | None | None |
+| **Zero-PII Cryptographic Audit** | **Yes (SHA-256 / HMAC + PDF)** | Cloud audit logs | Basic logs (Enterprise only) | None |
+| **Air-Gap & BYOD without IT Dept.** | **Instant (`file://` in licensed build)** | Requires Intune/Jamf | Requires account provisioning | Requires constant internet access |
 
 ---
 
-## 8. Demonstracja online i wdrożenie Air-Gap
+## 8. Online Demo and Air-Gap Deployment
 
-### Podgląd demonstracyjny online (Google Sites)
-- **Strona informacyjna projektu:** https://sites.google.com/student.pwr.edu.pl/safeai
-- **Uruchomienie wersji demonstracyjnej:** https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai
+### Online Interactive Demo (Google Sites)
+- **Project Overview Page:** https://sites.google.com/student.pwr.edu.pl/safeai
+- **Launch Demo Application:** https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai
 
-Wersja demonstracyjna udostępnia **20 wbudowanych scenariuszy szkoleniowych** (10 dla Modułu 1 + 10 dla Modułu 2 — obejmujących ochronę zdrowia, szkoły, jednostki samorządu terytorialnego, sektor finansowy, kancelarie prawne i zespoły DevOps), interaktywny samouczek (*Tour*) oraz pełny pakiet autodiagnostyczny silnika (`runEngineSelfTest`).
+The online demonstration includes **20 built-in training scenarios** (10 for Module 1 + 10 for Module 2 covering healthcare, schools, municipalities, financial institutions, law firms, and DevOps teams), an interactive guided walkthrough (*Tour*), and the full engine self-diagnostic suite (`runEngineSelfTest`).
 
 > [!TIP]
-> Do testowania wersji demonstracyjnej online zaleca się korzystanie z wbudowanych scenariuszy szkoleniowych lub danych syntetycznych. W przypadku środowisk produkcyjnych i rzeczywistych dokumentów wrażliwych rekomendowanym wariantem jest licencjonowany, odizolowany artefakt Air-Gap uruchamiany lokalnie z dysku (`file://`).
+> When evaluating the online demo, use the built-in training scenarios or synthetic test data. For production workflows involving real sensitive documents, the recommended deployment model is the licensed, isolated Air-Gap artifact executed locally from disk (`file://`).
 
-### Wdrożenie w trybie pełnego Air-Gap (wyłącznie na podstawie licencji)
-Uprawnione organizacje otrzymują pojedynczy, samowystarczalny plik `SafeAI.html` wraz z oficjalną sumą kontrolną SHA-256 umożliwiającą niezależną weryfikację integralności artefaktu przed uruchomieniem na stacji odłączonej od sieci:
+### Full Air-Gap Deployment (Licensed Use Only)
+Authorized organizations receive a standalone `SafeAI.html` artifact accompanied by its official SHA-256 digest for independent integrity verification prior to execution on offline workstations:
 
 ```bash
-# Weryfikacja integralności przekazanego artefaktu (Linux / macOS)
+# Verify integrity of the delivered artifact (Linux / macOS)
 shasum -a 256 SafeAI.html
 
-# Weryfikacja integralności przekazanego artefaktu (Windows PowerShell)
+# Verify integrity of the delivered artifact (Windows PowerShell)
 Get-FileHash .\SafeAI.html -Algorithm SHA256
 ```
 
 ---
 
-## 9. Struktura publicznego repozytorium
+## 9. Public Repository Structure
 
-Kod źródłowy silnika, parsery binarne oraz kod strony internetowej utrzymywane są w odrębnym repozytorium prywatnym. Niniejsze repozytorium publiczne zawiera wyłącznie dokumentację, politykę bezpieczeństwa, warunki licencyjne oraz zasoby graficzne:
+Engine source code, binary parsers, and web deployment code are maintained in a separate private repository. This public repository contains exclusively documentation, security policy, licensing terms, and visual assets:
 
 ```text
 SafeAI/
 ├── docs/
 │   └── assets/
-│       ├── header-dark.svg     # Grafika nagłówkowa dla motywu ciemnego GitHub
-│       └── header-light.svg    # Grafika nagłówkowa dla motywu jasnego GitHub
-├── LICENSE                     # Warunki licencyjne (Proprietary — All Rights Reserved)
-├── SECURITY.md                 # Architektura bezpieczeństwa, granice zaufania i polityka CVD
-└── README.md                   # Dokumentacja główna i specyfikacja funkcjonalna
+│       ├── header-dark.svg     # Header graphic for GitHub dark theme
+│       └── header-light.svg    # Header graphic for GitHub light theme
+├── LICENSE                     # Licensing terms (Proprietary — All Rights Reserved)
+├── SECURITY.md                 # Security architecture, trust boundaries, and CVD policy
+└── README.md                   # Primary technical documentation and specification
 ```
 
 ---
 
-## 10. Licencja i prawa autorskie
+## 10. License and Copyright
 
-Copyright © 2026 **Jakub Hordyński**. Wszelkie prawa zastrzeżone (*All Rights Reserved*).
+Copyright © 2026 **Jakub Hordyński**. All Rights Reserved.
 
-Całość projektu **Safe AI** — obejmująca kod źródłowy, skompilowane artefakty HTML (w tym wersję demonstracyjną osadzoną na Google Sites), własne parsery, reguły anonimizacji, logikę klasyfikacji incydentów, implementacje kryptograficzne, dokumentację, diagramy oraz zasoby graficzne — stanowi wyłączną własność intelektualną autora (*proprietary software*).
+The **Safe AI** project in its entirety — including source code, compiled HTML artifacts (including the online demonstration hosted on Google Sites), custom parsers, anonymization rules, incident triage logic, cryptographic implementations, documentation, diagrams, and visual assets — is the exclusive proprietary intellectual property of the author (*proprietary software*).
 
-- Publiczne udostępnienie niniejszego repozytorium oraz wersji demonstracyjnej online **nie udziela żadnej licencji** (ani komercyjnej, ani niekomercyjnej, ani open source).
-- Kopiowanie, reprodukcja, deobfuskacja, inżynieria wsteczna, modyfikacja, redystrybucja, wdrażanie w środowiskach organizacyjnych oraz wykorzystywanie jakichkolwiek elementów projektu do trenowania modeli AI/ML bez uprzedniej pisemnej zgody autora jest zabronione.
-- Pełne warunki prawne określa plik [`LICENSE`](./LICENSE).
-
-**Kontakt w sprawach licencji komercyjnych, wdrożeń Air-Gap oraz audytu kodu źródłowego (NDA):** `[tu wpisz swój adres e-mail]`
+- Public availability of this repository and the online demonstration **grants no license of any kind** (neither commercial, non-commercial, nor open source).
+- Copying, reproducing, deobfuscating, reverse-engineering, modifying, redistributing, deploying in organizational environments, or using any portion of this project to train or evaluate AI/ML models without prior explicit written authorization from the author is strictly prohibited.
+- Full legal terms are set out in [`LICENSE`](./LICENSE).
 
 ---
 
 > [!NOTE]
-> **Zastrzeżenie prawne:** Safe AI jest technicznym narzędziem wspomagającym prewencję wycieków danych oraz wstępną klasyfikację incydentów cyberbezpieczeństwa. Wygenerowane klasyfikacje, oceny ryzyka, kalkulacje ENISA oraz szkice zawiadomień nie stanowią wiążącej porady prawnej. Ostateczną kwalifikację prawną i oficjalne zgłoszenie incydentu do właściwych organów (PUODO, CSIRT, KNF, KRiBŚI) powinien zatwierdzić administrator danych, Inspektor Ochrony Danych lub radca prawny.
+> **Legal Disclaimer:** Safe AI is a technical tool designed to assist with data loss prevention and preliminary cybersecurity incident triage. Generated classifications, risk assessments, ENISA scores, and draft notifications do not constitute binding legal advice. Final legal qualification and official regulatory submissions (PUODO/DPA, CSIRT, KNF/NCA, National AI Authority) must be reviewed and approved by the Data Controller, Data Protection Officer (DPO), or qualified legal counsel.
 
-**Autor:** Jakub Hordyński
+**Author:** Jakub Hordyński
