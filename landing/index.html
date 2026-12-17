@@ -1,0 +1,1383 @@
+<!DOCTYPE html>
+<html lang="pl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safe AI — Bezpieczna praca z AI i obsługa incydentów</title>
+
+  <!--
+    Typografia redakcyjna i biznesowo-techniczna:
+    - Newsreader: czytelny szeryf dla tytułów
+    - IBM Plex Sans: przejrzysty krój dla treści biznesowych i operacyjnych
+    - IBM Plex Mono: dane liczbowe, terminy ustawowe i przykłady
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN z niestandardową paletą (jasny: papier archiwalny, ciemny: grafit) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Newsreader', 'Georgia', 'Cambria', 'Times New Roman', 'serif'],
+            sans: ['IBM Plex Sans', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Consolas', 'monospace']
+          },
+          colors: {
+            paper: '#F6F5F0',
+            'paper-alt': '#ECEAE2',
+            'paper-panel': '#FAF9F5',
+            ink: '#141413',
+            'ink-sec': '#3E3D37',
+            'ink-muted': '#66645C',
+            rule: '#CFCBC0',
+
+            obsidian: '#0E1114',
+            'obsidian-alt': '#161B21',
+            'obsidian-panel': '#12161B',
+            chalk: '#EDEBE4',
+            'chalk-sec': '#C0BDB2',
+            'chalk-muted': '#8E8B80',
+            'obsidian-rule': '#2B3139',
+
+            forest: '#0F5132',
+            'forest-hover': '#0B3D25',
+            'forest-dark': '#34A873',
+            'forest-dark-hover': '#2B9363',
+
+            crimson: '#9B1C1C',
+            'crimson-dark': '#E06C75'
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-paper text-ink dark:bg-obsidian dark:text-chalk font-sans text-base leading-[1.65] antialiased selection:bg-forest/20 selection:text-ink dark:selection:bg-forest-dark/30 dark:selection:text-chalk overflow-x-hidden">
+
+  <!-- ======================================================================= -->
+  <!-- GÓRNA BELKA NAWIGACYJNA                                                 -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-50 bg-paper/95 dark:bg-obsidian/95 border-b border-rule dark:border-obsidian-rule">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+      <!-- Nazwa projektu -->
+      <a href="#top" class="flex items-center gap-3 py-1 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-forest dark:focus-visible:ring-forest-dark">
+        <span class="w-8 h-8 rounded-sm border border-ink dark:border-chalk flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-4 h-4 text-ink dark:text-chalk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+            <path d="M12 3 4 6v6c0 5 3.4 8.7 8 10 4.6-1.3 8-5 8-10V6l-8-3Z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </span>
+        <span class="font-serif font-semibold text-xl tracking-tight text-ink dark:text-chalk">Safe AI</span>
+      </a>
+
+      <!-- Spis sekcji -->
+      <nav id="mainNav" class="hidden lg:flex items-center gap-7 text-xs font-mono tracking-wide uppercase text-ink-sec dark:text-chalk-sec" aria-label="Nawigacja główna">
+        <a href="#diagnoza" data-i18n="nav_diag" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">01 Ryzyko i prawo</a>
+        <a href="#moduly" data-i18n="nav_mod" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">02 Funkcje</a>
+        <a href="#bezpieczenstwo" data-i18n="nav_arch" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">03 Bezpieczeństwo</a>
+        <a href="#porownanie" data-i18n="nav_comp" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">04 Porównanie</a>
+        <a href="#sektory" data-i18n="nav_sec" class="py-1 border-b border-transparent hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors">05 Zastosowania</a>
+      </nav>
+
+      <!-- Kontrolki: język PL/EN, motyw Jasny/Ciemny, główny przycisk CTA -->
+      <div class="flex items-center gap-2">
+        <div id="langGroup" class="inline-flex rounded border border-rule dark:border-obsidian-rule bg-paper-alt dark:bg-obsidian-alt p-0.5" role="group" aria-label="Wybór języka">
+          <button type="button" id="btnLangPL" onclick="setLanguage('pl')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">
+            PL
+          </button>
+          <button type="button" id="btnLangEN" onclick="setLanguage('en')" class="px-2.5 py-1.5 text-xs font-mono font-medium rounded-sm transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">
+            EN
+          </button>
+        </div>
+
+        <button type="button" id="btnThemeToggle" onclick="toggleTheme()" aria-label="Przełącz motyw jasny lub ciemny" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded border border-rule dark:border-obsidian-rule bg-paper-panel dark:bg-obsidian-alt text-xs font-mono text-ink-sec dark:text-chalk-sec hover:border-ink dark:hover:border-chalk hover:text-ink dark:hover:text-chalk transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">
+          <svg class="w-3.5 h-3.5 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <svg class="w-3.5 h-3.5 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <span id="themeLabel" class="hidden sm:inline">Ciemny</span>
+        </button>
+
+        <a href="https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai" target="_blank" rel="noopener noreferrer" class="js-app-link hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded text-xs font-mono font-semibold uppercase tracking-wide bg-forest hover:bg-forest-hover text-paper dark:bg-forest-dark dark:hover:bg-forest-dark-hover dark:text-obsidian transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-forest">
+          <span data-i18n="nav_cta">Uruchom</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+
+        <button type="button" id="btnMobileMenu" onclick="toggleMobileMenu()" aria-label="Otwórz menu" aria-expanded="false" class="lg:hidden p-2 rounded border border-rule dark:border-obsidian-rule text-ink dark:text-chalk cursor-pointer">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M3 6h18M3 12h18M3 18h18"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Rozwijane menu mobilne -->
+    <div id="mobileMenu" class="hidden lg:hidden border-t border-rule dark:border-obsidian-rule bg-paper dark:bg-obsidian px-4 py-4 space-y-1">
+      <a href="#diagnoza" onclick="closeMobileMenu()" data-i18n="nav_diag" class="block px-3 py-2.5 rounded font-mono text-xs uppercase text-ink-sec dark:text-chalk-sec hover:bg-paper-alt dark:hover:bg-obsidian-alt">01 Ryzyko i prawo</a>
+      <a href="#moduly" onclick="closeMobileMenu()" data-i18n="nav_mod" class="block px-3 py-2.5 rounded font-mono text-xs uppercase text-ink-sec dark:text-chalk-sec hover:bg-paper-alt dark:hover:bg-obsidian-alt">02 Funkcje</a>
+      <a href="#bezpieczenstwo" onclick="closeMobileMenu()" data-i18n="nav_arch" class="block px-3 py-2.5 rounded font-mono text-xs uppercase text-ink-sec dark:text-chalk-sec hover:bg-paper-alt dark:hover:bg-obsidian-alt">03 Bezpieczeństwo</a>
+      <a href="#porownanie" onclick="closeMobileMenu()" data-i18n="nav_comp" class="block px-3 py-2.5 rounded font-mono text-xs uppercase text-ink-sec dark:text-chalk-sec hover:bg-paper-alt dark:hover:bg-obsidian-alt">04 Porównanie</a>
+      <a href="#sektory" onclick="closeMobileMenu()" data-i18n="nav_sec" class="block px-3 py-2.5 rounded font-mono text-xs uppercase text-ink-sec dark:text-chalk-sec hover:bg-paper-alt dark:hover:bg-obsidian-alt">05 Zastosowania</a>
+      <div class="pt-2">
+        <a href="https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai" target="_blank" rel="noopener noreferrer" class="js-app-link w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded font-mono text-xs font-semibold uppercase tracking-wide bg-forest text-paper dark:bg-forest-dark dark:text-obsidian">
+          <span data-i18n="hero_cta_primary">Przejdź do aplikacji Safe AI</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ======================================================================= -->
+    <!-- HERO: ASYMETRYCZNY UKŁAD REDAKCYJNY (BEZ PODGLĄDU DZIAŁANIA)            -->
+    <!-- ======================================================================= -->
+    <section class="border-b border-rule dark:border-obsidian-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-end">
+
+          <!-- Lewa kolumna (8 kolumn): Nagłówek, wyjaśnienie i przyciski akcji -->
+          <div class="lg:col-span-8">
+            <p data-i18n="hero_kicker" class="font-mono text-xs uppercase tracking-widest text-ink-muted dark:text-chalk-muted mb-3">
+              Ochrona danych i zgodność regulacyjna w przeglądarce
+            </p>
+
+            <h1 data-i18n="hero_title" class="font-serif font-medium text-3xl sm:text-4xl lg:text-[3rem] leading-[1.1] tracking-[-0.02em] text-ink dark:text-chalk mb-5 max-w-[20ch]">
+              Bezpieczna praca z AI i szybka obsługa incydentów.
+            </h1>
+
+            <p data-i18n="hero_sub" class="text-base sm:text-[1.0625rem] leading-[1.68] text-ink-sec dark:text-chalk-sec max-w-[62ch] mb-9">
+              Safe AI pozwala zespołom korzystać z nowoczesnych narzędzi AI bez ryzyka wycieku danych klientów i tajemnic firmy. Aplikacja działa w całości lokalnie na komputerze użytkownika — oczyszcza dokumenty przed wysłaniem, prowadzi krok po kroku przez obowiązki prawne po incydencie (RODO, DORA, NIS2/KSC, AI Act) i tworzy gotowy rejestr dla audytu.
+            </p>
+
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3.5">
+              <a href="https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai" target="_blank" rel="noopener noreferrer" class="js-app-link inline-flex items-center justify-center gap-3 px-6 py-3.5 rounded font-mono text-sm font-semibold bg-forest hover:bg-forest-hover text-paper dark:bg-forest-dark dark:hover:bg-forest-dark-hover dark:text-obsidian transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-forest">
+                <span data-i18n="hero_cta_primary">Przejdź do aplikacji Safe AI</span>
+                <span aria-hidden="true">&rarr;</span>
+              </a>
+              <a href="#diagnoza" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded font-mono text-sm font-medium border border-rule dark:border-obsidian-rule text-ink dark:text-chalk hover:border-ink dark:hover:border-chalk transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-forest">
+                <span data-i18n="hero_cta_secondary">Dlaczego to potrzebne?</span>
+                <span aria-hidden="true">&darr;</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Prawa kolumna (4 kolumny): Redakcyjny wykaz 3 kluczowych parametrów -->
+          <div class="lg:col-span-4 border-t-2 border-ink/20 dark:border-chalk/20 divide-y divide-rule dark:divide-obsidian-rule">
+            <div class="py-4 flex items-baseline justify-between gap-4">
+              <div data-i18n="stat1_val" class="font-mono text-2xl sm:text-3xl font-semibold text-ink dark:text-chalk shrink-0">100%</div>
+              <div data-i18n="stat1_lbl" class="text-xs sm:text-sm text-ink-sec dark:text-chalk-sec text-right leading-snug">przetwarzania lokalnie, bez chmury</div>
+            </div>
+            <div class="py-4 flex items-baseline justify-between gap-4">
+              <div data-i18n="stat2_val" class="font-mono text-2xl sm:text-3xl font-semibold text-ink dark:text-chalk shrink-0">4 reżimy</div>
+              <div data-i18n="stat2_lbl" class="text-xs sm:text-sm text-ink-sec dark:text-chalk-sec text-right leading-snug">RODO, DORA, NIS2/KSC i AI Act</div>
+            </div>
+            <div class="py-4 flex items-baseline justify-between gap-4">
+              <div data-i18n="stat3_val" class="font-mono text-2xl sm:text-3xl font-semibold text-forest dark:text-forest-dark shrink-0">0 zł</div>
+              <div data-i18n="stat3_lbl" class="text-xs sm:text-sm text-ink-sec dark:text-chalk-sec text-right leading-snug">bez licencji, serwerów i instalacji</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEKCJA 01: ZWERYFIKOWANA DIAGNOZA (3+ ŹRÓDŁA) + WYRAŹNA TABELA PRAWA    -->
+    <!-- ======================================================================= -->
+    <section id="diagnoza" class="border-b border-rule dark:border-obsidian-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-12">
+          <div class="lg:col-span-5">
+            <span data-i18n="s1_kicker" class="block font-mono text-xs uppercase tracking-widest text-ink-muted dark:text-chalk-muted mb-3">01 · Skala ryzyka (2025–2026)</span>
+            <h2 data-i18n="s1_title" class="font-serif font-medium text-3xl sm:text-4xl leading-[1.12] tracking-[-0.02em] text-ink dark:text-chalk">
+              Dlaczego organizacje potrzebują bezpiecznej alternatywy już dziś.
+            </h2>
+          </div>
+          <div class="lg:col-span-7 flex items-end">
+            <p data-i18n="s1_sub" class="text-base text-ink-sec dark:text-chalk-sec max-w-[65ch]">
+              Samo zakazywanie narzędzi AI w firmie nie eliminuje ryzyka — pracownicy przenoszą wtedy służbowe materiały na konta prywatne. Jednocześnie w Polsce i UE gwałtownie wzrosła liczba cyberataków, wysokość nakładanych kar oraz liczba równoległych obowiązków raportowych.
+            </p>
+          </div>
+        </div>
+
+        <!-- 4 kluczowe wskaźniki -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y-2 border-ink/20 dark:border-chalk/20 divide-y sm:divide-y-0 sm:divide-x divide-rule dark:divide-obsidian-rule mb-16">
+          <div class="py-6 sm:pr-6">
+            <div class="font-mono text-xs text-crimson dark:text-crimson-dark font-semibold mb-2" data-i18n="k1_meta">43% incydentów z Shadow AI</div>
+            <div class="font-mono text-3xl lg:text-4xl font-semibold tracking-tight text-ink dark:text-chalk mb-3" data-i18n="k1_val">4,99 mln USD</div>
+            <p class="text-sm text-ink-sec dark:text-chalk-sec leading-relaxed mb-3" data-i18n="k1_desc">
+              Średni globalny koszt naruszenia danych (+12% rok do roku). Aż 68% poszkodowanych organizacji nie miało wdrożonych polityk zarządzania AI.
+            </p>
+            <div class="font-mono text-[11px] text-ink-muted dark:text-chalk-muted" data-i18n="k1_src">IBM Cost of a Data Breach 2026</div>
+          </div>
+
+          <div class="py-6 sm:px-6">
+            <div class="font-mono text-xs text-crimson dark:text-crimson-dark font-semibold mb-2" data-i18n="k2_meta">+152% incydentów r/r</div>
+            <div class="font-mono text-3xl lg:text-4xl font-semibold tracking-tight text-ink dark:text-chalk mb-3" data-i18n="k2_val">260 783</div>
+            <p class="text-sm text-ink-sec dark:text-chalk-sec leading-relaxed mb-3" data-i18n="k2_desc">
+              Unikalnych incydentów bezpieczeństwa zarejestrowanych przez CERT Polska w 2025 r. oraz rekordowe 179 ataków ransomware (niemal jeden co dwa dni).
+            </p>
+            <div class="font-mono text-[11px] text-ink-muted dark:text-chalk-muted" data-i18n="k2_src">Raport Roczny CERT Polska 2025</div>
+          </div>
+
+          <div class="py-6 sm:px-6 border-t lg:border-t-0 border-rule dark:border-obsidian-rule">
+            <div class="font-mono text-xs text-crimson dark:text-crimson-dark font-semibold mb-2" data-i18n="k3_meta">+363% wartości kar r/r</div>
+            <div class="font-mono text-3xl lg:text-4xl font-semibold tracking-tight text-ink dark:text-chalk mb-3" data-i18n="k3_val">64,4 mln zł</div>
+            <p class="text-sm text-ink-sec dark:text-chalk-sec leading-relaxed mb-3" data-i18n="k3_desc">
+              Łączna suma 32 kar nałożonych przez Prezesa UODO w 2025 r. Liczba zgłoszonych naruszeń danych wzrosła o 51% — do 22 435 spraw rocznie.
+            </p>
+            <div class="font-mono text-[11px] text-ink-muted dark:text-chalk-muted" data-i18n="k3_src">Sprawozdanie Prezesa UODO za 2025 r.</div>
+          </div>
+
+          <div class="py-6 sm:pl-6 border-t lg:border-t-0 border-rule dark:border-obsidian-rule">
+            <div class="font-mono text-xs text-crimson dark:text-crimson-dark font-semibold mb-2" data-i18n="k4_meta">Dane wrażliwe w narzędziach AI</div>
+            <div class="font-mono text-3xl lg:text-4xl font-semibold tracking-tight text-ink dark:text-chalk mb-3" data-i18n="k4_val">39,7%</div>
+            <p class="text-sm text-ink-sec dark:text-chalk-sec leading-relaxed mb-3" data-i18n="k4_desc">
+              Wszystkich przepływów danych do narzędzi generatywnej AI (promptów, wklejanych tekstów i wgrywanych plików) zawiera informacje wrażliwe.
+            </p>
+            <div class="font-mono text-[11px] text-ink-muted dark:text-chalk-muted" data-i18n="k4_src">Cyberhaven AI Adoption &amp; Risk 2026</div>
+          </div>
+        </div>
+
+        <!-- TABELA 4 REŻIMÓW REGULACYJNYCH -->
+        <div>
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
+            <h3 data-i18n="reg_heading" class="font-serif font-medium text-2xl sm:text-[1.75rem] text-ink dark:text-chalk">
+              Cztery nakładające się reżimy prawne — kluczowe terminy i sankcje
+            </h3>
+            <span data-i18n="reg_note" class="font-mono text-xs font-medium text-ink-muted dark:text-chalk-muted">Stan prawny: grudzień 2026</span>
+          </div>
+
+          <div class="overflow-x-auto rounded-md border-2 border-ink/25 dark:border-chalk/25 bg-paper-panel dark:bg-obsidian-panel shadow-sm">
+            <table class="w-full min-w-[820px] text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-ink text-paper dark:bg-chalk dark:text-obsidian font-mono text-xs uppercase tracking-wider divide-x divide-paper/20 dark:divide-obsidian/20">
+                  <th data-i18n="rt_h1" class="py-4 px-5 font-semibold">Regulacja</th>
+                  <th data-i18n="rt_h2" class="py-4 px-5 font-semibold">Terminy zgłoszeń</th>
+                  <th data-i18n="rt_h3" class="py-4 px-5 font-semibold">Właściwy organ</th>
+                  <th data-i18n="rt_h4" class="py-4 px-5 font-semibold">Sankcje</th>
+                  <th data-i18n="rt_h5" class="py-4 px-5 font-semibold">Wyzwanie dla zarządu i zespołu</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-rule dark:divide-obsidian-rule text-ink-sec dark:text-chalk-sec">
+                <tr class="bg-paper-panel dark:bg-obsidian-panel divide-x divide-rule dark:divide-obsidian-rule">
+                  <td class="py-4 px-5 font-semibold text-ink dark:text-chalk whitespace-nowrap" data-i18n="rt_r1_1">RODO (UE 2016/679)</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r1_2" class="inline-block font-mono text-xs font-semibold px-2.5 py-1 rounded-sm bg-paper-alt dark:bg-obsidian-alt border border-rule dark:border-obsidian-rule text-ink dark:text-chalk">72h do organu · bez zwłoki do osób</span>
+                  </td>
+                  <td class="py-4 px-5 font-medium text-ink dark:text-chalk" data-i18n="rt_r1_3">Prezes UODO</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r1_4" class="font-mono text-xs font-semibold text-crimson dark:text-crimson-dark">Do 20 mln EUR lub 4% obrotu</span>
+                  </td>
+                  <td class="py-4 px-5 leading-relaxed" data-i18n="rt_r1_5">Konieczność szybkiej oceny ryzyka dla osób, prowadzenia wewnętrznego rejestru naruszeń (art. 33 ust. 5) i unikania błędów przy wyjątkach szyfrowania.</td>
+                </tr>
+                <tr class="bg-paper-alt/65 dark:bg-obsidian-alt/65 divide-x divide-rule dark:divide-obsidian-rule">
+                  <td class="py-4 px-5 font-semibold text-ink dark:text-chalk whitespace-nowrap" data-i18n="rt_r2_1">DORA (od 17.01.2025)</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r2_2" class="inline-block font-mono text-xs font-semibold px-2.5 py-1 rounded-sm bg-paper-panel dark:bg-obsidian border border-rule dark:border-obsidian-rule text-ink dark:text-chalk">4h od klasyfikacji · +72h · +1 mies.</span>
+                  </td>
+                  <td class="py-4 px-5 font-medium text-ink dark:text-chalk" data-i18n="rt_r2_3">KNF (CSIRT KNF)</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r2_4" class="font-mono text-xs font-semibold text-crimson dark:text-crimson-dark">Sankcje KNF · do 1% dziennego obrotu (krytyczni dostawcy ICT)</span>
+                  </td>
+                  <td class="py-4 px-5 leading-relaxed" data-i18n="rt_r2_5">Ekstremalnie krótki, 4-godzinny termin zgłoszenia wstępnego (RTS 2025/301) oraz prawidłowe wyłączenie dublującego raportowania z NIS2.</td>
+                </tr>
+                <tr class="bg-paper-panel dark:bg-obsidian-panel divide-x divide-rule dark:divide-obsidian-rule">
+                  <td class="py-4 px-5 font-semibold text-ink dark:text-chalk whitespace-nowrap" data-i18n="rt_r3_1">NIS2 / KSC (od 3.04.2026)</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r3_2" class="inline-block font-mono text-xs font-semibold px-2.5 py-1 rounded-sm bg-paper-alt dark:bg-obsidian-alt border border-rule dark:border-obsidian-rule text-ink dark:text-chalk">24h wczesne · 72h zgłoszenie · +1 mies.</span>
+                  </td>
+                  <td class="py-4 px-5 font-medium text-ink dark:text-chalk" data-i18n="rt_r3_3">CSIRT NASK / GOV / MON (S46)</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r3_4" class="font-mono text-xs font-semibold text-crimson dark:text-crimson-dark">Do 10 mln EUR lub 2% przychodów + odpowiedzialność kierownika</span>
+                  </td>
+                  <td class="py-4 px-5 leading-relaxed" data-i18n="rt_r3_5">Objęcie nowymi obowiązkami tysięcy szpitali, samorządów i firm produkcyjnych, które nie dysponują własnym całodobowym zespołem bezpieczeństwa.</td>
+                </tr>
+                <tr class="bg-paper-alt/65 dark:bg-obsidian-alt/65 divide-x divide-rule dark:divide-obsidian-rule">
+                  <td class="py-4 px-5 font-semibold text-ink dark:text-chalk whitespace-nowrap" data-i18n="rt_r4_1">EU AI Act (2024/1689)</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r4_2" class="inline-block font-mono text-xs font-semibold px-2.5 py-1 rounded-sm bg-paper-panel dark:bg-obsidian border border-rule dark:border-obsidian-rule text-ink dark:text-chalk">2 / 10 / 15 dni (poważne incydenty Art. 73)</span>
+                  </td>
+                  <td class="py-4 px-5 font-medium text-ink dark:text-chalk" data-i18n="rt_r4_3">KRiBSI (nadzór w Polsce)</td>
+                  <td class="py-4 px-5">
+                    <span data-i18n="rt_r4_4" class="font-mono text-xs font-semibold text-crimson dark:text-crimson-dark">Do 35 mln EUR lub 7% obrotu (Art. 5)</span>
+                  </td>
+                  <td class="py-4 px-5 leading-relaxed" data-i18n="rt_r4_5">Odróżnienie wycieku danych do czatu AI (RODO) od poważnego incydentu systemu wysokiego ryzyka oraz kontrola zakazanych praktyk z Art. 5.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEKCJA 02: TRZY MODUŁY KONSOLI                                          -->
+    <!-- ======================================================================= -->
+    <section id="moduly" class="border-b border-rule dark:border-obsidian-rule bg-paper-alt/45 dark:bg-obsidian-alt/35">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+
+        <div class="max-w-3xl mb-12">
+          <span data-i18n="s2_kicker" class="block font-mono text-xs uppercase tracking-widest text-ink-muted dark:text-chalk-muted mb-3">02 · Jak działa Safe AI</span>
+          <h2 data-i18n="s2_title" class="font-serif font-medium text-3xl sm:text-4xl leading-[1.12] tracking-[-0.02em] text-ink dark:text-chalk mb-4">
+            Trzy zintegrowane moduły wspierające zespół i kadrę zarządzającą.
+          </h2>
+          <p data-i18n="s2_sub" class="text-base text-ink-sec dark:text-chalk-sec max-w-[65ch]">
+            Wybierz obszar po lewej stronie, aby zobaczyć, jak aplikacja łączy bezpieczne korzystanie z AI na co dzień z uporządkowanym reagowaniem na incydenty oraz rozliczalnością przed audytorem.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 border-2 border-ink/20 dark:border-obsidian-rule rounded-md bg-paper-panel dark:bg-obsidian-panel shadow-sm overflow-hidden">
+
+          <!-- Lewy panel nawigacyjny modułów -->
+          <div id="moduleTabList" class="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-rule dark:border-obsidian-rule divide-y divide-rule dark:divide-obsidian-rule" role="tablist" aria-label="Moduły aplikacji">
+            <button type="button" role="tab" aria-selected="true" data-tab="mod1" onclick="selectModuleTab('mod1')" class="js-tab-btn w-full text-left p-5 sm:p-6 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span data-i18n="t1_num" class="font-mono text-[11px] uppercase tracking-wider text-ink-muted dark:text-chalk-muted">Moduł 01</span>
+                <span data-i18n="t1_tag" class="font-mono text-[11px] font-semibold text-forest dark:text-forest-dark">Prewencja wycieków</span>
+              </div>
+              <div data-i18n="t1_title" class="font-serif text-xl font-medium text-ink dark:text-chalk">Anonimizacja i ocena ryzyk</div>
+              <div data-i18n="t1_sub" class="text-xs text-ink-muted dark:text-chalk-muted mt-1.5">Lokalne usuwanie danych z dokumentów, analiza ryzyk AI Act i odtwarzanie wyników.</div>
+            </button>
+
+            <button type="button" role="tab" aria-selected="false" data-tab="mod2" onclick="selectModuleTab('mod2')" class="js-tab-btn w-full text-left p-5 sm:p-6 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span data-i18n="t2_num" class="font-mono text-[11px] uppercase tracking-wider text-ink-muted dark:text-chalk-muted">Moduł 02</span>
+                <span data-i18n="t2_tag" class="font-mono text-[11px] font-semibold text-forest dark:text-forest-dark">Reagowanie i terminy</span>
+              </div>
+              <div data-i18n="t2_title" class="font-serif text-xl font-medium text-ink dark:text-chalk">Klasyfikacja incydentów</div>
+              <div data-i18n="t2_sub" class="text-xs text-ink-muted dark:text-chalk-muted mt-1.5">Zegary ustawowe, metodyka ENISA, 6 jurysdykcji i gotowe szkice zawiadomień.</div>
+            </button>
+
+            <button type="button" role="tab" aria-selected="false" data-tab="mod3" onclick="selectModuleTab('mod3')" class="js-tab-btn w-full text-left p-5 sm:p-6 transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-forest">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span data-i18n="t3_num" class="font-mono text-[11px] uppercase tracking-wider text-ink-muted dark:text-chalk-muted">Moduł 03</span>
+                <span data-i18n="t3_tag" class="font-mono text-[11px] font-semibold text-forest dark:text-forest-dark">Dowód dla kontroli</span>
+              </div>
+              <div data-i18n="t3_title" class="font-serif text-xl font-medium text-ink dark:text-chalk">Rejestr Audytu bez PII</div>
+              <div data-i18n="t3_sub" class="text-xs text-ink-muted dark:text-chalk-muted mt-1.5">Odporna na zmiany historia działań, eksport raportów PDF i scenariusze szkoleniowe.</div>
+            </button>
+          </div>
+
+          <!-- Prawy panel szczegółów -->
+          <div class="lg:col-span-8 p-6 sm:p-8 lg:p-10">
+
+            <!-- MODUŁ 1 -->
+            <div id="mod1" role="tabpanel" class="js-tab-panel">
+              <h3 data-i18n="m1_h3" class="font-serif text-2xl sm:text-[1.7rem] font-medium leading-snug text-ink dark:text-chalk mb-3">
+                Bezpieczne przygotowanie dokumentów przed wysłaniem do zewnętrznej AI
+              </h3>
+              <p data-i18n="m1_lead" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec max-w-[65ch] mb-6">
+                Pracownik wgrywa plik lub wkleja tekst, a aplikacja na jego komputerze zamienia dane poufne na bezpieczne znaczniki. Po uzyskaniu odpowiedzi z czatu AI oryginalne nazwy i numery można przywrócić jednym kliknięciem — bez wysyłania ich do chmury.
+              </p>
+
+              <dl class="divide-y divide-rule dark:divide-obsidian-rule border-t border-rule dark:border-obsidian-rule text-sm mb-6">
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m1_d1_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Precyzyjne wykrywanie danych</dt>
+                  <dd data-i18n="m1_d1_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Blisko 40 kategorii i 13 walidatorów matematycznych (PESEL, NIP, REGON, IBAN, karty płatnicze, księgi wieczyste, kody medyczne ICD-10/11, klucze API i hasła) wraz z odmianą polskich imion.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m1_d2_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Obsługa dokumentów biurowych</dt>
+                  <dd data-i18n="m1_d2_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Lokalny odczyt plików PDF (wraz z ukrytymi linkami np. w CV), DOCX, XLSX, PPTX, RTF, EML i archiwów ZIP do 15 MB — bez wysyłania załączników na zewnętrzne serwery.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m1_d3_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Wstępna kontrola zgodności</dt>
+                  <dd data-i18n="m1_d3_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Automatycznie określa poziom poufności dokumentu oraz sygnalizuje ryzyka z EU AI Act (Art. 5, Zał. III) i RODO (Art. 8–10), rozpoznając kontekst zaprzeczeń w politykach firmowych.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m1_d4_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Pełna kontrola człowieka</dt>
+                  <dd data-i18n="m1_d4_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Gotowe profile branżowe, maskowanie całych kolumn w tabelach CSV/TSV, własne reguły firmowe, podgląd zmian oraz lokalne odtwarzanie odpowiedzi z modeli językowych.</dd>
+                </div>
+              </dl>
+
+              <div class="rounded-sm border border-rule dark:border-obsidian-rule bg-paper dark:bg-obsidian p-4 font-mono text-xs leading-relaxed text-ink-sec dark:text-chalk-sec overflow-x-auto">
+                <div data-i18n="m1_code_hdr" class="text-[11px] uppercase tracking-wider text-ink-muted dark:text-chalk-muted mb-2">Przykład przygotowania tekstu do AI</div>
+                <pre data-i18n-html="m1_code" class="whitespace-pre-wrap">ORYGINAŁ: Pacjent <span class="text-crimson dark:text-crimson-dark line-through">Jan Kowalski</span>, PESEL <span class="text-crimson dark:text-crimson-dark line-through">85041201234</span>, <span class="text-crimson dark:text-crimson-dark line-through">ICD-10: F32.1</span>
+DO AI:    Pacjent <strong class="text-forest dark:text-forest-dark">[OSOBA_1]</strong>, PESEL <strong class="text-forest dark:text-forest-dark">[PESEL_1]</strong>, <strong class="text-forest dark:text-forest-dark">[ZDROWIE_ART9_1]</strong>
+OCENA:    ŚCIŚLE POUFNE · Dokumentacja medyczna (Art. 9 RODO)</pre>
+              </div>
+            </div>
+
+            <!-- MODUŁ 2 -->
+            <div id="mod2" role="tabpanel" class="js-tab-panel hidden">
+              <h3 data-i18n="m2_h3" class="font-serif text-2xl sm:text-[1.7rem] font-medium leading-snug text-ink dark:text-chalk mb-3">
+                Porządek decyzyjny i pilnowanie terminów w pierwszych godzinach po incydencie
+              </h3>
+              <p data-i18n="m2_lead" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec max-w-[65ch] mb-6">
+                Gdy dochodzi do wycieku danych lub ataku ransomware, najwięcej kosztują błędy i spóźnienia. Moduł prowadzi zespół przez klasyfikację zdarzenia, odlicza właściwe zegary i przygotowuje spójne szkice zawiadomień do organów oraz osób poszkodowanych.
+              </p>
+
+              <dl class="divide-y divide-rule dark:divide-obsidian-rule border-t border-rule dark:border-obsidian-rule text-sm mb-6">
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m2_d1_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">6 jurysdykcji i 5 profili</dt>
+                  <dd data-i18n="m2_d1_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Polska (UODO, CSIRT NASK/GOV/MON, KNF), UE, Niemcy, Francja, Irlandia i Holandia — dopasowane do podmiotów kluczowych/ważnych, instytucji finansowych, urzędów oraz firm MŚP.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m2_d2_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Niezależne zegary raportowe</dt>
+                  <dd data-i18n="m2_d2_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Rozdziela moment wykrycia technicznego od chwili potwierdzenia naruszenia danych osobowych, odliczając na żywo progi 4h, 24h, 72h, 2/10/15 dni i 1 miesiąc.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m2_d3_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Obsługa zbiegu przepisów</dt>
+                  <dd data-i18n="m2_d3_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Uwzględnia pierwszeństwo DORA przed NIS2 w sektorze finansowym, ograniczenia wyjątku szyfrowania przy utracie dostępności (RODO) oraz rozróżnienie Shadow AI od Art. 73 AI Act.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m2_d4_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Kalkulator ENISA i 6 szkiców</dt>
+                  <dd data-i18n="m2_d4_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Wylicza obiektywną wagę naruszenia (metodyka ENISA) oraz generuje gotowe wzory pism: do CSIRT (24h i 72h), KNF/DORA, UODO, raport końcowy oraz zawiadomienie dla osób (z instrukcją zastrzeżenia PESEL).</dd>
+                </div>
+              </dl>
+
+              <div class="rounded-sm border border-rule dark:border-obsidian-rule bg-paper dark:bg-obsidian p-4 font-mono text-xs leading-relaxed text-ink-sec dark:text-chalk-sec overflow-x-auto">
+                <div data-i18n="m2_code_hdr" class="text-[11px] uppercase tracking-wider text-ink-muted dark:text-chalk-muted mb-2">Przykładowy wynik klasyfikacji (Polska · Podmiot kluczowy)</div>
+                <pre data-i18n-html="m2_code" class="whitespace-pre-wrap">Zegar techniczny:  CSIRT (S46) Wczesne ostrzeżenie  -> 24h
+Zegar RODO:        Prezes UODO (Art. 33)            -> 72h
+Ocena ENISA:       <strong class="text-forest dark:text-forest-dark">3.75 / 6.00 (WYSOKIE RYZYKO)</strong>
+Powiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE (+ instrukcja mObywatel)</strong></pre>
+              </div>
+            </div>
+
+            <!-- MODUŁ 3 -->
+            <div id="mod3" role="tabpanel" class="js-tab-panel hidden">
+              <h3 data-i18n="m3_h3" class="font-serif text-2xl sm:text-[1.7rem] font-medium leading-snug text-ink dark:text-chalk mb-3">
+                Wiarygodny dowód należytej staranności bez magazynowania danych osobowych
+              </h3>
+              <p data-i18n="m3_lead" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec max-w-[65ch] mb-6">
+                Podczas kontroli organu nadzorczego lub audytu bezpieczeństwa kluczowa jest udokumentowana ścieżka decyzji. Rejestr zapisuje wyłącznie statystyki i skróty kontrolne — nigdy nie przechowuje nazwisk, numerów PESEL ani treści dokumentów.
+              </p>
+
+              <dl class="divide-y divide-rule dark:divide-obsidian-rule border-t border-rule dark:border-obsidian-rule text-sm mb-6">
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m3_d1_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Integralność wpisów</dt>
+                  <dd data-i18n="m3_d1_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Kolejne rekordy łączą się w kryptograficzny łańcuch skrótów SHA-256 (z opcjonalnym podpisem HMAC-SHA256). Każda próba późniejszej modyfikacji logu jest natychmiast wykrywana.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m3_d2_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Niezależna praca offline</dt>
+                  <dd data-i18n="m3_d2_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Wbudowana kryptografia działa zarówno przez przeglądarkowe interfejsy bezpieczeństwa, jak i w trybie awaryjnym po otwarciu pliku bezpośrednio z dysku bez dostępu do sieci.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m3_d3_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Raporty gotowe dla zarządu</dt>
+                  <dd data-i18n="m3_d3_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">Lokalny eksport wielostronicowego raportu PDF (A4 z polskimi znakami), pliku JSON oraz arkusza CSV z zabezpieczeniem przed złośliwymi formułami.</dd>
+                </div>
+                <div class="py-3.5 grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <dt data-i18n="m3_d4_k" class="sm:col-span-4 font-mono text-xs uppercase font-semibold text-ink dark:text-chalk">Gotowe materiały wdrożeniowe</dt>
+                  <dd data-i18n="m3_d4_v" class="sm:col-span-8 text-ink-sec dark:text-chalk-sec">20 realistycznych scenariuszy szkoleniowych (od szpitala i szkoły po bank i urząd), interaktywny przewodnik po aplikacji, autotest mechanizmów oraz dostępność WCAG 2.2 AA+.</dd>
+                </div>
+              </dl>
+
+              <div class="rounded-sm border border-rule dark:border-obsidian-rule bg-paper dark:bg-obsidian p-4 font-mono text-xs leading-relaxed text-ink-sec dark:text-chalk-sec overflow-x-auto">
+                <div data-i18n="m3_code_hdr" class="text-[11px] uppercase tracking-wider text-ink-muted dark:text-chalk-muted mb-2">Przykład wpisu w rejestrze audytowym (bez danych osobowych)</div>
+                <pre data-i18n-html="m3_code" class="whitespace-pre-wrap">{ "daneOsoboweWLogu": <strong class="text-forest dark:text-forest-dark">false</strong>,
+  "skrotDokumentuSHA256": "a94f81c0e2b7d310",
+  "podpisHMAC": "7c2e9a41b0",
+  "statusLancucha": <strong class="text-forest dark:text-forest-dark">"ZWERYFIKOWANY"</strong> }</pre>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEKCJA 03: BEZPIECZEŃSTWO Z KONSTRUKCJI                                 -->
+    <!-- ======================================================================= -->
+    <section id="bezpieczenstwo" class="border-b border-rule dark:border-obsidian-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12">
+
+          <div class="lg:col-span-4 lg:sticky lg:top-24 self-start">
+            <span data-i18n="s3_kicker" class="block font-mono text-xs uppercase tracking-widest text-ink-muted dark:text-chalk-muted mb-3">03 · Gwarancje Bezpieczeństwa</span>
+            <h2 data-i18n="s3_title" class="font-serif font-medium text-3xl sm:text-4xl leading-[1.12] tracking-[-0.02em] text-ink dark:text-chalk mb-4">
+              Prywatność wymuszona architekturą, nie obietnicą w regulaminie.
+            </h2>
+            <p data-i18n="s3_sub" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec leading-relaxed">
+              Każde zewnętrzne narzędzie w chmurze oznacza nowego podwykonawcę, umowę powierzenia danych (DPA) i dodatkowe ryzyko wycieku. Safe AI zamyka cały proces wyłącznie w pamięci roboczej urządzenia użytkownika.
+            </p>
+          </div>
+
+          <div class="lg:col-span-8 divide-y divide-rule dark:divide-obsidian-rule border-y-2 border-ink/20 dark:border-chalk/20">
+            <article class="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div data-i18n="a1_tag" class="sm:col-span-3 font-mono text-xs font-semibold uppercase text-forest dark:text-forest-dark pt-1">01 · Izolacja sieci</div>
+              <div class="sm:col-span-9">
+                <h3 data-i18n="a1_t" class="font-serif text-xl font-medium text-ink dark:text-chalk mb-2">Techniczna blokada połączeń wychodzących</h3>
+                <p data-i18n="a1_d" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec max-w-[60ch]">
+                  Restrykcyjna polityka bezpieczeństwa przeglądarki fizycznie uniemożliwia wysyłanie zapytań w tle, pobieranie zewnętrznych skryptów czy przekazywanie treści dokumentów na jakiekolwiek serwery.
+                </p>
+              </div>
+            </article>
+
+            <article class="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div data-i18n="a2_tag" class="sm:col-span-3 font-mono text-xs font-semibold uppercase text-forest dark:text-forest-dark pt-1">02 · Pamięć ulotna</div>
+              <div class="sm:col-span-9">
+                <h3 data-i18n="a2_t" class="font-serif text-xl font-medium text-ink dark:text-chalk mb-2">Brak trwałych śladów na komputerze</h3>
+                <p data-i18n="a2_d" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec max-w-[60ch]">
+                  Dokumenty, słownik zamian oraz wyniki pracy istnieją wyłącznie w ulotnej pamięci operacyjnej RAM. Nie są zapisywane w plikach cookie ani pamięci przeglądarki — zamknięcie karty lub jedno kliknięcie trwale je usuwa.
+                </p>
+              </div>
+            </article>
+
+            <article class="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div data-i18n="a3_tag" class="sm:col-span-3 font-mono text-xs font-semibold uppercase text-forest dark:text-forest-dark pt-1">03 · Ochrona wyjścia</div>
+              <div class="sm:col-span-9">
+                <h3 data-i18n="a3_t" class="font-serif text-xl font-medium text-ink dark:text-chalk mb-2">Zabezpieczenie wydruków i pól opisowych</h3>
+                <p data-i18n="a3_d" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec max-w-[60ch]">
+                  Podczas drukowania lub tworzenia raportu PDF system automatycznie ukrywa panele z oryginalnymi danymi, a wbudowany filtr ostrzega, jeśli użytkownik przypadkowo wpisze nazwisko lub PESEL w polu opisu sprawy.
+                </p>
+              </div>
+            </article>
+
+            <article class="py-7 grid grid-cols-1 sm:grid-cols-12 gap-4">
+              <div data-i18n="a4_tag" class="sm:col-span-3 font-mono text-xs font-semibold uppercase text-forest dark:text-forest-dark pt-1">04 · Zero wdrożenia IT</div>
+              <div class="sm:col-span-9">
+                <h3 data-i18n="a4_t" class="font-serif text-xl font-medium text-ink dark:text-chalk mb-2">Natychmiastowy start bez infrastruktury i działu IT</h3>
+                <p data-i18n="a4_d" class="text-sm sm:text-base text-ink-sec dark:text-chalk-sec max-w-[60ch]">
+                  Aplikacja działa w każdej nowoczesnej przeglądarce — również całkowicie bez internetu, po otwarciu z lokalnego pliku. Nie wymaga zakupu serwerów, systemów zarządzania flotą ani wsparcia administratora.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEKCJA 04: WYRAŹNA TABELA PORÓWNAWCZA Z RYNKIEM                         -->
+    <!-- ======================================================================= -->
+    <section id="porownanie" class="border-b border-rule dark:border-obsidian-rule bg-paper-alt/45 dark:bg-obsidian-alt/35">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 mb-10">
+          <div class="lg:col-span-5">
+            <span data-i18n="s4_kicker" class="block font-mono text-xs uppercase tracking-widest text-ink-muted dark:text-chalk-muted mb-3">04 · Porównanie Rynkowe</span>
+            <h2 data-i18n="s4_title" class="font-serif font-medium text-3xl sm:text-4xl leading-[1.12] tracking-[-0.02em] text-ink dark:text-chalk">
+              Safe AI na tle typowych alternatyw.
+            </h2>
+          </div>
+          <div class="lg:col-span-7 flex items-end">
+            <p data-i18n="s4_sub" class="text-base text-ink-sec dark:text-chalk-sec max-w-[65ch]">
+              Większość mniejszych firm, samorządów i placówek publicznych nie może sobie pozwolić na korporacyjne platformy DLP ani wielostanowiskowe licencje w chmurze. Zestawienie pokazuje kluczowe różnice operacyjne i kosztowe.
+            </p>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-md border-2 border-ink/25 dark:border-chalk/25 bg-paper-panel dark:bg-obsidian-panel shadow-sm">
+          <table class="w-full min-w-[820px] text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-ink text-paper dark:bg-chalk dark:text-obsidian font-mono text-xs uppercase tracking-wider divide-x divide-paper/20 dark:divide-obsidian/20">
+                <th data-i18n="ct_h1" class="py-4 px-5 font-semibold">Kryterium oceny</th>
+                <th class="py-4 px-5 font-bold bg-forest text-paper dark:bg-forest-dark dark:text-obsidian border-x-2 border-forest dark:border-forest-dark">Safe AI</th>
+                <th data-i18n="ct_h3" class="py-4 px-5 font-semibold">Korporacyjne DLP (np. Purview)</th>
+                <th data-i18n="ct_h4" class="py-4 px-5 font-semibold">Płatne plany AI (Business / Team)</th>
+                <th data-i18n="ct_h5" class="py-4 px-5 font-semibold">Darmowe strony anonimizujące</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-rule dark:divide-obsidian-rule text-ink-sec dark:text-chalk-sec">
+              <tr class="bg-paper-panel dark:bg-obsidian-panel divide-x divide-rule dark:divide-obsidian-rule">
+                <td data-i18n="cr1_1" class="py-4 px-5 font-semibold text-ink dark:text-chalk">Koszt wdrożenia i licencji</td>
+                <td data-i18n="cr1_2" class="py-4 px-5 font-semibold text-forest dark:text-forest-dark bg-forest/[0.09] dark:bg-forest-dark/[0.12] border-x-2 border-forest/40 dark:border-forest-dark/40">✓ 0 zł (jeden plik, brak opłat)</td>
+                <td data-i18n="cr1_3" class="py-4 px-5">Wysokie abonamenty per użytkownik (np. pakiet E5 / dodatki) + koszt wdrożenia</td>
+                <td data-i18n="cr1_4" class="py-4 px-5 font-mono text-xs">20–25 USD / os. / mies. (plany standardowe)</td>
+                <td data-i18n="cr1_5" class="py-4 px-5">0 zł (ukryte ryzyko utraty poufności)</td>
+              </tr>
+              <tr class="bg-paper-alt/65 dark:bg-obsidian-alt/65 divide-x divide-rule dark:divide-obsidian-rule">
+                <td data-i18n="cr2_1" class="py-4 px-5 font-semibold text-ink dark:text-chalk">Gdzie trafiają surowe dane?</td>
+                <td data-i18n="cr2_2" class="py-4 px-5 font-semibold text-ink dark:text-chalk bg-forest/[0.12] dark:bg-forest-dark/[0.15] border-x-2 border-forest/40 dark:border-forest-dark/40">✓ Nigdzie — 100% lokalnie w RAM</td>
+                <td data-i18n="cr2_3" class="py-4 px-5">Chmura dostawcy i agenty na komputerach</td>
+                <td data-i18n="cr2_4" class="py-4 px-5">Serwery dostawcy AI (wymaga umowy DPA)</td>
+                <td data-i18n="cr2_5" class="py-4 px-5 font-medium text-crimson dark:text-crimson-dark">✕ Wysyłka danych na obce serwery</td>
+              </tr>
+              <tr class="bg-paper-panel dark:bg-obsidian-panel divide-x divide-rule dark:divide-obsidian-rule">
+                <td data-i18n="cr3_1" class="py-4 px-5 font-semibold text-ink dark:text-chalk">Polskie dokumenty i identyfikatory</td>
+                <td data-i18n="cr3_2" class="py-4 px-5 font-semibold text-ink dark:text-chalk bg-forest/[0.09] dark:bg-forest-dark/[0.12] border-x-2 border-forest/40 dark:border-forest-dark/40">✓ Pełne wsparcie (PESEL, NIP, odmiana imion)</td>
+                <td data-i18n="cr3_3" class="py-4 px-5">Wymaga ręcznej konfiguracji reguł przez IT</td>
+                <td data-i18n="cr3_4" class="py-4 px-5">✕ Brak lokalnej anonimizacji</td>
+                <td data-i18n="cr3_5" class="py-4 px-5">Słabe wsparcie dla języka polskiego</td>
+              </tr>
+              <tr class="bg-paper-alt/65 dark:bg-obsidian-alt/65 divide-x divide-rule dark:divide-obsidian-rule">
+                <td data-i18n="cr4_1" class="py-4 px-5 font-semibold text-ink dark:text-chalk">Przywracanie danych po odpowiedzi AI</td>
+                <td data-i18n="cr4_2" class="py-4 px-5 font-semibold text-ink dark:text-chalk bg-forest/[0.12] dark:bg-forest-dark/[0.15] border-x-2 border-forest/40 dark:border-forest-dark/40">✓ Tak (lokalnie, jednym kliknięciem)</td>
+                <td data-i18n="cr4_3" class="py-4 px-5">Zazwyczaj brak (system tylko blokuje)</td>
+                <td data-i18n="cr4_4" class="py-4 px-5">Nie dotyczy (model widzi oryginalny tekst)</td>
+                <td data-i18n="cr4_5" class="py-4 px-5">Rzadko (słownik zapisywany na serwerze)</td>
+              </tr>
+              <tr class="bg-paper-panel dark:bg-obsidian-panel divide-x divide-rule dark:divide-obsidian-rule">
+                <td data-i18n="cr5_1" class="py-4 px-5 font-semibold text-ink dark:text-chalk">Obsługa incydentów i terminy prawne</td>
+                <td data-i18n="cr5_2" class="py-4 px-5 font-semibold text-ink dark:text-chalk bg-forest/[0.09] dark:bg-forest-dark/[0.12] border-x-2 border-forest/40 dark:border-forest-dark/40">✓ Tak (RODO, DORA, NIS2, AI Act + szkice pism)</td>
+                <td data-i18n="cr5_3" class="py-4 px-5">✕ Brak (wymaga osobnych narzędzi)</td>
+                <td data-i18n="cr5_4" class="py-4 px-5">✕ Brak</td>
+                <td data-i18n="cr5_5" class="py-4 px-5">✕ Brak</td>
+              </tr>
+              <tr class="bg-paper-alt/65 dark:bg-obsidian-alt/65 divide-x divide-rule dark:divide-obsidian-rule">
+                <td data-i18n="cr6_1" class="py-4 px-5 font-semibold text-ink dark:text-chalk">Rejestr dla audytu bez danych osobowych</td>
+                <td data-i18n="cr6_2" class="py-4 px-5 font-semibold text-ink dark:text-chalk bg-forest/[0.12] dark:bg-forest-dark/[0.15] border-x-2 border-forest/40 dark:border-forest-dark/40">✓ Tak (łańcuch skrótów + raport PDF)</td>
+                <td data-i18n="cr6_3" class="py-4 px-5">Logi w chmurze (często z fragmentami danych)</td>
+                <td data-i18n="cr6_4" class="py-4 px-5">Podstawowe logi tylko w wyższych planach</td>
+                <td data-i18n="cr6_5" class="py-4 px-5">✕ Brak</td>
+              </tr>
+              <tr class="bg-paper-panel dark:bg-obsidian-panel divide-x divide-rule dark:divide-obsidian-rule">
+                <td data-i18n="cr7_1" class="py-4 px-5 font-semibold text-ink dark:text-chalk">Praca bez działu IT i na sprzęcie prywatnym</td>
+                <td data-i18n="cr7_2" class="py-4 px-5 font-semibold text-ink dark:text-chalk bg-forest/[0.09] dark:bg-forest-dark/[0.12] border-x-2 border-forest/40 dark:border-forest-dark/40">✓ Natychmiastowa (również offline)</td>
+                <td data-i18n="cr7_3" class="py-4 px-5">✕ Wymaga zarządzania urządzeniami (MDM)</td>
+                <td data-i18n="cr7_4" class="py-4 px-5">Wymaga zarządzania kontami i płatnościami</td>
+                <td data-i18n="cr7_5" class="py-4 px-5">Wymaga stałego dostępu do sieci</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- SEKCJA 05: ZASTOSOWANIA SEKTOROWE                                       -->
+    <!-- ======================================================================= -->
+    <section id="sektory" class="border-b border-rule dark:border-obsidian-rule">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
+
+        <div class="max-w-3xl mb-12">
+          <span data-i18n="s5_kicker" class="block font-mono text-xs uppercase tracking-widest text-ink-muted dark:text-chalk-muted mb-3">05 · Gdzie sprawdzi się najlepiej</span>
+          <h2 data-i18n="s5_title" class="font-serif font-medium text-3xl sm:text-4xl leading-[1.12] tracking-[-0.02em] text-ink dark:text-chalk">
+            Praktyczne zastosowania w sześciu kluczowych sektorach.
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 border-t-2 border-ink/20 dark:border-chalk/20">
+          <article class="py-7 md:pr-8 border-b border-rule dark:border-obsidian-rule md:border-r">
+            <div class="flex items-baseline justify-between gap-4 mb-2">
+              <h3 data-i18n="sec1_t" class="font-serif text-xl font-medium text-ink dark:text-chalk">Ochrona zdrowia</h3>
+              <span data-i18n="sec1_tag" class="font-mono text-[11px] uppercase text-ink-muted dark:text-chalk-muted">01 / Zdrowie</span>
+            </div>
+            <p data-i18n="sec1_d" class="text-sm text-ink-sec dark:text-chalk-sec max-w-[56ch]">
+              Szpitale, przychodnie i gabinety: lokalne usuwanie danych pacjentów (PESEL, rozpoznania ICD-10/11, e-recepty) oraz szybkie wsparcie w zgłoszeniach do CSIRT i UODO w razie ataku szyfrującego.
+            </p>
+          </article>
+
+          <article class="py-7 md:pl-8 border-b border-rule dark:border-obsidian-rule">
+            <div class="flex items-baseline justify-between gap-4 mb-2">
+              <h3 data-i18n="sec2_t" class="font-serif text-xl font-medium text-ink dark:text-chalk">Edukacja i poradnie</h3>
+              <span data-i18n="sec2_tag" class="font-mono text-[11px] uppercase text-ink-muted dark:text-chalk-muted">02 / Edukacja</span>
+            </div>
+            <p data-i18n="sec2_d" class="text-sm text-ink-sec dark:text-chalk-sec max-w-[56ch]">
+              Szkoły i psychologowie (według raportu Cyfrowa Szkoła 2026 aż 72% szkół w Polsce nie zatrudnia informatyka): bezpieczna redakcja opinii i dokumentów uczniów oraz kontrola wymogów AI Act bez śladu na szkolnym laptopie.
+            </p>
+          </article>
+
+          <article class="py-7 md:pr-8 border-b border-rule dark:border-obsidian-rule md:border-r">
+            <div class="flex items-baseline justify-between gap-4 mb-2">
+              <h3 data-i18n="sec3_t" class="font-serif text-xl font-medium text-ink dark:text-chalk">Samorządy i administracja</h3>
+              <span data-i18n="sec3_tag" class="font-mono text-[11px] uppercase text-ink-muted dark:text-chalk-muted">03 / Administracja</span>
+            </div>
+            <p data-i18n="sec3_d" class="text-sm text-ink-sec dark:text-chalk-sec max-w-[56ch]">
+              Urzędy gmin i powiatów objęte nowelizacją ustawy o KSC od kwietnia 2026 r.: bezpieczne opracowywanie pism z pomocą AI, równoległe terminy CSIRT (24h/72h) i UODO oraz gotowe wzory pism dla mieszkańców.
+            </p>
+          </article>
+
+          <article class="py-7 md:pl-8 border-b border-rule dark:border-obsidian-rule">
+            <div class="flex items-baseline justify-between gap-4 mb-2">
+              <h3 data-i18n="sec4_t" class="font-serif text-xl font-medium text-ink dark:text-chalk">Sektor finansowy (DORA)</h3>
+              <span data-i18n="sec4_tag" class="font-mono text-[11px] uppercase text-ink-muted dark:text-chalk-muted">04 / Finanse</span>
+            </div>
+            <p data-i18n="sec4_d" class="text-sm text-ink-sec dark:text-chalk-sec max-w-[56ch]">
+              Banki spółdzielcze, SKOK-i, domy maklerskie i fintechy: wsparcie małych zespołów compliance w pilnowaniu 4-godzinnego terminu KNF, unikaniu dublowania zgłoszeń NIS2 i ochronie tajemnicy umów.
+            </p>
+          </article>
+
+          <article class="py-7 md:pr-8 border-b md:border-b-0 border-rule dark:border-obsidian-rule md:border-r">
+            <div class="flex items-baseline justify-between gap-4 mb-2">
+              <h3 data-i18n="sec5_t" class="font-serif text-xl font-medium text-ink dark:text-chalk">MŚP, kancelarie i działy HR</h3>
+              <span data-i18n="sec5_tag" class="font-mono text-[11px] uppercase text-ink-muted dark:text-chalk-muted">05 / Biznes</span>
+            </div>
+            <p data-i18n="sec5_d" class="text-sm text-ink-sec dark:text-chalk-sec max-w-[56ch]">
+              Oczyszczanie CV (w tym ukrytych linków w plikach PDF), umów, faktur i tabel z danymi klientów przed analizą lub streszczaniem z wykorzystaniem zewnętrznych modeli językowych.
+            </p>
+          </article>
+
+          <article class="py-7 md:pl-8">
+            <div class="flex items-baseline justify-between gap-4 mb-2">
+              <h3 data-i18n="sec6_t" class="font-serif text-xl font-medium text-ink dark:text-chalk">Zespoły IT i organizacje społeczne</h3>
+              <span data-i18n="sec6_tag" class="font-mono text-[11px] uppercase text-ink-muted dark:text-chalk-muted">06 / IT i NGO</span>
+            </div>
+            <p data-i18n="sec6_d" class="text-sm text-ink-sec dark:text-chalk-sec max-w-[56ch]">
+              Automatyczne wychwytywanie kluczy API, tokenów dostępowych, adresów IP i haseł przed wklejeniem logów do czatu AI — przy zerowych kosztach wdrożenia i utrzymania.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- ZAMKNIĘCIE I PRZEJŚCIE DO APLIKACJI                                     -->
+    <!-- ======================================================================= -->
+    <section class="bg-paper-alt dark:bg-obsidian-alt">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7">
+            <span data-i18n="cta_kicker" class="block font-mono text-xs uppercase tracking-widest text-ink-muted dark:text-chalk-muted mb-3">Następny krok</span>
+            <h2 data-i18n="cta_title" class="font-serif font-medium text-3xl sm:text-4xl leading-[1.12] tracking-[-0.02em] text-ink dark:text-chalk mb-3">
+              Uruchom konsolę Safe AI w swojej przeglądarce.
+            </h2>
+            <p data-i18n="cta_sub" class="text-base text-ink-sec dark:text-chalk-sec max-w-[58ch]">
+              Przetestuj 20 gotowych scenariuszy szkoleniowych albo bezpiecznie przygotuj własny dokument — całkowicie lokalnie, bez zakładania konta.
+            </p>
+          </div>
+          <div class="lg:col-span-5 lg:text-right">
+            <a href="https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai" target="_blank" rel="noopener noreferrer" class="js-app-link w-full sm:w-auto inline-flex items-center justify-center gap-3 px-7 py-4 rounded font-mono text-sm font-semibold bg-forest hover:bg-forest-hover text-paper dark:bg-forest-dark dark:hover:bg-forest-dark-hover dark:text-obsidian transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-forest">
+              <span data-i18n="cta_btn">Otwórz aplikację Safe AI</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <div data-i18n="cta_note" class="mt-3 font-mono text-[11px] text-ink-muted dark:text-chalk-muted">
+              Bez logowania · Bez chmury · Jednoklikowe czyszczenie pamięci
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- STOPKA                                                                  -->
+  <!-- ======================================================================= -->
+  <footer class="border-t border-rule dark:border-obsidian-rule bg-paper dark:bg-obsidian">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 font-mono text-xs text-ink-muted dark:text-chalk-muted">
+      <div data-i18n="footer_left">Safe AI · Projekt autorski · Lokalna konsola bezpieczeństwa danych i obsługi incydentów</div>
+      <div data-i18n="footer_right">Aplikacja Safe AI działa w całości lokalnie · PL / EN · WCAG 2.2 AA+</div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- LOGIKA: KONFIGURACJA LINKU, KOMPLETNY SILNIK PL/EN, MOTYW I ZAKŁADKI    -->
+  <!-- ======================================================================= -->
+  <script>
+    // =========================================================================
+    // KONFIGURACJA LINKU DO TWOJEJ APLIKACJI (JEDYNE MIEJSCE DO EWENTUALNEJ ZMIANY)
+    // =========================================================================
+    const APP_URL = "https://sites.google.com/student.pwr.edu.pl/safeai/safe-ai";
+
+    // "_blank" -> najbezpieczniejsze dla osadzenia pełnoekranowego w Google Sites
+    // "_top"   -> otwiera w tej samej karcie (przetestuj na opublikowanej stronie)
+    const OPEN_MODE = "_blank";
+    // =========================================================================
+
+    let currentLang = "pl";
+    let activeTabId = "mod1";
+
+    // Kompletny słownik 1:1 (100% widocznych tekstów i atrybutów ARIA dla PL i EN)
+    const TRANSLATIONS = {
+      pl: {
+        page_title: "Safe AI — Bezpieczna praca z AI i obsługa incydentów",
+        aria_main_nav: "Nawigacja główna",
+        aria_lang_group: "Wybór języka",
+        aria_mobile_menu: "Otwórz menu",
+        aria_module_tabs: "Moduły aplikacji",
+        nav_diag: "01 Ryzyko i prawo",
+        nav_mod: "02 Funkcje",
+        nav_arch: "03 Bezpieczeństwo",
+        nav_comp: "04 Porównanie",
+        nav_sec: "05 Zastosowania",
+        nav_cta: "Uruchom",
+        hero_kicker: "Ochrona danych i zgodność regulacyjna w przeglądarce",
+        hero_title: "Bezpieczna praca z AI i szybka obsługa incydentów.",
+        hero_sub: "Safe AI pozwala zespołom korzystać z nowoczesnych narzędzi AI bez ryzyka wycieku danych klientów i tajemnic firmy. Aplikacja działa w całości lokalnie na komputerze użytkownika — oczyszcza dokumenty przed wysłaniem, prowadzi krok po kroku przez obowiązki prawne po incydencie (RODO, DORA, NIS2/KSC, AI Act) i tworzy gotowy rejestr dla audytu.",
+        hero_cta_primary: "Przejdź do aplikacji Safe AI",
+        hero_cta_secondary: "Dlaczego to potrzebne?",
+        stat1_val: "100%",
+        stat1_lbl: "przetwarzania lokalnie, bez chmury",
+        stat2_val: "4 reżimy",
+        stat2_lbl: "RODO, DORA, NIS2/KSC i AI Act",
+        stat3_val: "0 zł",
+        stat3_lbl: "bez licencji, serwerów i instalacji",
+        s1_kicker: "01 · Skala ryzyka (2025–2026)",
+        s1_title: "Dlaczego organizacje potrzebują bezpiecznej alternatywy już dziś.",
+        s1_sub: "Samo zakazywanie narzędzi AI w firmie nie eliminuje ryzyka — pracownicy przenoszą wtedy służbowe materiały na konta prywatne. Jednocześnie w Polsce i UE gwałtownie wzrosła liczba cyberataków, wysokość nakładanych kar oraz liczba równoległych obowiązków raportowych.",
+        k1_meta: "43% incydentów z Shadow AI",
+        k1_val: "4,99 mln USD",
+        k1_desc: "Średni globalny koszt naruszenia danych (+12% rok do roku). Aż 68% poszkodowanych organizacji nie miało wdrożonych polityk zarządzania AI.",
+        k1_src: "IBM Cost of a Data Breach 2026",
+        k2_meta: "+152% incydentów r/r",
+        k2_val: "260 783",
+        k2_desc: "Unikalnych incydentów bezpieczeństwa zarejestrowanych przez CERT Polska w 2025 r. oraz rekordowe 179 ataków ransomware (niemal jeden co dwa dni).",
+        k2_src: "Raport Roczny CERT Polska 2025",
+        k3_meta: "+363% wartości kar r/r",
+        k3_val: "64,4 mln zł",
+        k3_desc: "Łączna suma 32 kar nałożonych przez Prezesa UODO w 2025 r. Liczba zgłoszonych naruszeń danych wzrosła o 51% — do 22 435 spraw rocznie.",
+        k3_src: "Sprawozdanie Prezesa UODO za 2025 r.",
+        k4_meta: "Dane wrażliwe w narzędziach AI",
+        k4_val: "39,7%",
+        k4_desc: "Wszystkich przepływów danych do narzędzi generatywnej AI (promptów, wklejanych tekstów i wgrywanych plików) zawiera informacje wrażliwe.",
+        k4_src: "Cyberhaven AI Adoption & Risk 2026",
+        reg_heading: "Cztery nakładające się reżimy prawne — kluczowe terminy i sankcje",
+        reg_note: "Stan prawny: grudzień 2026",
+        rt_h1: "Regulacja",
+        rt_h2: "Terminy zgłoszeń",
+        rt_h3: "Właściwy organ",
+        rt_h4: "Sankcje",
+        rt_h5: "Wyzwanie dla zarządu i zespołu",
+        rt_r1_1: "RODO (UE 2016/679)",
+        rt_r1_2: "72h do organu · bez zwłoki do osób",
+        rt_r1_3: "Prezes UODO",
+        rt_r1_4: "Do 20 mln EUR lub 4% obrotu",
+        rt_r1_5: "Konieczność szybkiej oceny ryzyka dla osób, prowadzenia wewnętrznego rejestru naruszeń (art. 33 ust. 5) i unikania błędów przy wyjątkach szyfrowania.",
+        rt_r2_1: "DORA (od 17.01.2025)",
+        rt_r2_2: "4h od klasyfikacji · +72h · +1 mies.",
+        rt_r2_3: "KNF (CSIRT KNF)",
+        rt_r2_4: "Sankcje KNF · do 1% dziennego obrotu (krytyczni dostawcy ICT)",
+        rt_r2_5: "Ekstremalnie krótki, 4-godzinny termin zgłoszenia wstępnego (RTS 2025/301) oraz prawidłowe wyłączenie dublującego raportowania z NIS2.",
+        rt_r3_1: "NIS2 / KSC (od 3.04.2026)",
+        rt_r3_2: "24h wczesne · 72h zgłoszenie · +1 mies.",
+        rt_r3_3: "CSIRT NASK / GOV / MON (S46)",
+        rt_r3_4: "Do 10 mln EUR lub 2% przychodów + odpowiedzialność kierownika",
+        rt_r3_5: "Objęcie nowymi obowiązkami tysięcy szpitali, samorządów i firm produkcyjnych, które nie dysponują własnym całodobowym zespołem bezpieczeństwa.",
+        rt_r4_1: "EU AI Act (2024/1689)",
+        rt_r4_2: "2 / 10 / 15 dni (poważne incydenty Art. 73)",
+        rt_r4_3: "KRiBSI (nadzór w Polsce)",
+        rt_r4_4: "Do 35 mln EUR lub 7% obrotu (Art. 5)",
+        rt_r4_5: "Odróżnienie wycieku danych do czatu AI (RODO) od poważnego incydentu systemu wysokiego ryzyka oraz kontrola zakazanych praktyk z Art. 5.",
+        s2_kicker: "02 · Jak działa Safe AI",
+        s2_title: "Trzy zintegrowane moduły wspierające zespół i kadrę zarządzającą.",
+        s2_sub: "Wybierz obszar po lewej stronie, aby zobaczyć, jak aplikacja łączy bezpieczne korzystanie z AI na co dzień z uporządkowanym reagowaniem na incydenty oraz rozliczalnością przed audytorem.",
+        t1_num: "Moduł 01",
+        t1_tag: "Prewencja wycieków",
+        t1_title: "Anonimizacja i ocena ryzyk",
+        t1_sub: "Lokalne usuwanie danych z dokumentów, analiza ryzyk AI Act i odtwarzanie wyników.",
+        t2_num: "Moduł 02",
+        t2_tag: "Reagowanie i terminy",
+        t2_title: "Klasyfikacja incydentów",
+        t2_sub: "Zegary ustawowe, metodyka ENISA, 6 jurysdykcji i gotowe szkice zawiadomień.",
+        t3_num: "Moduł 03",
+        t3_tag: "Dowód dla kontroli",
+        t3_title: "Rejestr Audytu bez PII",
+        t3_sub: "Odporna na zmiany historia działań, eksport raportów PDF i scenariusze szkoleniowe.",
+        m1_h3: "Bezpieczne przygotowanie dokumentów przed wysłaniem do zewnętrznej AI",
+        m1_lead: "Pracownik wgrywa plik lub wkleja tekst, a aplikacja na jego komputerze zamienia dane poufne na bezpieczne znaczniki. Po uzyskaniu odpowiedzi z czatu AI oryginalne nazwy i numery można przywrócić jednym kliknięciem — bez wysyłania ich do chmury.",
+        m1_d1_k: "Precyzyjne wykrywanie danych",
+        m1_d1_v: "Blisko 40 kategorii i 13 walidatorów matematycznych (PESEL, NIP, REGON, IBAN, karty płatnicze, księgi wieczyste, kody medyczne ICD-10/11, klucze API i hasła) wraz z odmianą polskich imion.",
+        m1_d2_k: "Obsługa dokumentów biurowych",
+        m1_d2_v: "Lokalny odczyt plików PDF (wraz z ukrytymi linkami np. w CV), DOCX, XLSX, PPTX, RTF, EML i archiwów ZIP do 15 MB — bez wysyłania załączników na zewnętrzne serwery.",
+        m1_d3_k: "Wstępna kontrola zgodności",
+        m1_d3_v: "Automatycznie określa poziom poufności dokumentu oraz sygnalizuje ryzyka z EU AI Act (Art. 5, Zał. III) i RODO (Art. 8–10), rozpoznając kontekst zaprzeczeń w politykach firmowych.",
+        m1_d4_k: "Pełna kontrola człowieka",
+        m1_d4_v: "Gotowe profile branżowe, maskowanie całych kolumn w tabelach CSV/TSV, własne reguły firmowe, podgląd zmian oraz lokalne odtwarzanie odpowiedzi z modeli językowych.",
+        m1_code_hdr: "Przykład przygotowania tekstu do AI",
+        m1_code: 'ORYGINAŁ: Pacjent <span class="text-crimson dark:text-crimson-dark line-through">Jan Kowalski</span>, PESEL <span class="text-crimson dark:text-crimson-dark line-through">85041201234</span>, <span class="text-crimson dark:text-crimson-dark line-through">ICD-10: F32.1</span>\nDO AI:    Pacjent <strong class="text-forest dark:text-forest-dark">[OSOBA_1]</strong>, PESEL <strong class="text-forest dark:text-forest-dark">[PESEL_1]</strong>, <strong class="text-forest dark:text-forest-dark">[ZDROWIE_ART9_1]</strong>\nOCENA:    ŚCIŚLE POUFNE · Dokumentacja medyczna (Art. 9 RODO)',
+        m2_h3: "Porządek decyzyjny i pilnowanie terminów w pierwszych godzinach po incydencie",
+        m2_lead: "Gdy dochodzi do wycieku danych lub ataku ransomware, najwięcej kosztują błędy i spóźnienia. Moduł prowadzi zespół przez klasyfikację zdarzenia, odlicza właściwe zegary i przygotowuje spójne szkice zawiadomień do organów oraz osób poszkodowanych.",
+        m2_d1_k: "6 jurysdykcji i 5 profili",
+        m2_d1_v: "Polska (UODO, CSIRT NASK/GOV/MON, KNF), UE, Niemcy, Francja, Irlandia i Holandia — dopasowane do podmiotów kluczowych/ważnych, instytucji finansowych, urzędów oraz firm MŚP.",
+        m2_d2_k: "Niezależne zegary raportowe",
+        m2_d2_v: "Rozdziela moment wykrycia technicznego od chwili potwierdzenia naruszenia danych osobowych, odliczając na żywo progi 4h, 24h, 72h, 2/10/15 dni i 1 miesiąc.",
+        m2_d3_k: "Obsługa zbiegu przepisów",
+        m2_d3_v: "Uwzględnia pierwszeństwo DORA przed NIS2 w sektorze finansowym, ograniczenia wyjątku szyfrowania przy utracie dostępności (RODO) oraz rozróżnienie Shadow AI od Art. 73 AI Act.",
+        m2_d4_k: "Kalkulator ENISA i 6 szkiców",
+        m2_d4_v: "Wylicza obiektywną wagę naruszenia (metodyka ENISA) oraz generuje gotowe wzory pism: do CSIRT (24h i 72h), KNF/DORA, UODO, raport końcowy oraz zawiadomienie dla osób (z instrukcją zastrzeżenia PESEL).",
+        m2_code_hdr: "Przykładowy wynik klasyfikacji (Polska · Podmiot kluczowy)",
+        m2_code: 'Zegar techniczny:  CSIRT (S46) Wczesne ostrzeżenie  -> 24h\nZegar RODO:        Prezes UODO (Art. 33)            -> 72h\nOcena ENISA:       <strong class="text-forest dark:text-forest-dark">3.75 / 6.00 (WYSOKIE RYZYKO)</strong>\nPowiadomienie:     <strong class="text-crimson dark:text-crimson-dark">WYMAGANE (+ instrukcja mObywatel)</strong>',
+        m3_h3: "Wiarygodny dowód należytej staranności bez magazynowania danych osobowych",
+        m3_lead: "Podczas kontroli organu nadzorczego lub audytu bezpieczeństwa kluczowa jest udokumentowana ścieżka decyzji. Rejestr zapisuje wyłącznie statystyki i skróty kontrolne — nigdy nie przechowuje nazwisk, numerów PESEL ani treści dokumentów.",
+        m3_d1_k: "Integralność wpisów",
+        m3_d1_v: "Kolejne rekordy łączą się w kryptograficzny łańcuch skrótów SHA-256 (z opcjonalnym podpisem HMAC-SHA256). Każda próba późniejszej modyfikacji logu jest natychmiast wykrywana.",
+        m3_d2_k: "Niezależna praca offline",
+        m3_d2_v: "Wbudowana kryptografia działa zarówno przez przeglądarkowe interfejsy bezpieczeństwa, jak i w trybie awaryjnym po otwarciu pliku bezpośrednio z dysku bez dostępu do sieci.",
+        m3_d3_k: "Raporty gotowe dla zarządu",
+        m3_d3_v: "Lokalny eksport wielostronicowego raportu PDF (A4 z polskimi znakami), pliku JSON oraz arkusza CSV z zabezpieczeniem przed złośliwymi formułami.",
+        m3_d4_k: "Gotowe materiały wdrożeniowe",
+        m3_d4_v: "20 realistycznych scenariuszy szkoleniowych (od szpitala i szkoły po bank i urząd), interaktywny przewodnik po aplikacji, autotest mechanizmów oraz dostępność WCAG 2.2 AA+.",
+        m3_code_hdr: "Przykład wpisu w rejestrze audytowym (bez danych osobowych)",
+        m3_code: '{ "daneOsoboweWLogu": <strong class="text-forest dark:text-forest-dark">false</strong>,\n  "skrotDokumentuSHA256": "a94f81c0e2b7d310",\n  "podpisHMAC": "7c2e9a41b0",\n  "statusLancucha": <strong class="text-forest dark:text-forest-dark">"ZWERYFIKOWANY"</strong> }',
+        s3_kicker: "03 · Gwarancje Bezpieczeństwa",
+        s3_title: "Prywatność wymuszona architekturą, nie obietnicą w regulaminie.",
+        s3_sub: "Każde zewnętrzne narzędzie w chmurze oznacza nowego podwykonawcę, umowę powierzenia danych (DPA) i dodatkowe ryzyko wycieku. Safe AI zamyka cały proces wyłącznie w pamięci roboczej urządzenia użytkownika.",
+        a1_tag: "01 · Izolacja sieci",
+        a1_t: "Techniczna blokada połączeń wychodzących",
+        a1_d: "Restrykcyjna polityka bezpieczeństwa przeglądarki fizycznie uniemożliwia wysyłanie zapytań w tle, pobieranie zewnętrznych skryptów czy przekazywanie treści dokumentów na jakiekolwiek serwery.",
+        a2_tag: "02 · Pamięć ulotna",
+        a2_t: "Brak trwałych śladów na komputerze",
+        a2_d: "Dokumenty, słownik zamian oraz wyniki pracy istnieją wyłącznie w ulotnej pamięci operacyjnej RAM. Nie są zapisywane w plikach cookie ani pamięci przeglądarki — zamknięcie karty lub jedno kliknięcie trwale je usuwa.",
+        a3_tag: "03 · Ochrona wyjścia",
+        a3_t: "Zabezpieczenie wydruków i pól opisowych",
+        a3_d: "Podczas drukowania lub tworzenia raportu PDF system automatycznie ukrywa panele z oryginalnymi danymi, a wbudowany filtr ostrzega, jeśli użytkownik przypadkowo wpisze nazwisko lub PESEL w polu opisu sprawy.",
+        a4_tag: "04 · Zero wdrożenia IT",
+        a4_t: "Natychmiastowy start bez infrastruktury i działu IT",
+        a4_d: "Aplikacja działa w każdej nowoczesnej przeglądarce — również całkowicie bez internetu, po otwarciu z lokalnego pliku. Nie wymaga zakupu serwerów, systemów zarządzania flotą ani wsparcia administratora.",
+        s4_kicker: "04 · Porównanie Rynkowe",
+        s4_title: "Safe AI na tle typowych alternatyw.",
+        s4_sub: "Większość mniejszych firm, samorządów i placówek publicznych nie może sobie pozwolić na korporacyjne platformy DLP ani wielostanowiskowe licencje w chmurze. Zestawienie pokazuje kluczowe różnice operacyjne i kosztowe.",
+        ct_h1: "Kryterium oceny",
+        ct_h3: "Korporacyjne DLP (np. Purview)",
+        ct_h4: "Płatne plany AI (Business / Team)",
+        ct_h5: "Darmowe strony anonimizujące",
+        cr1_1: "Koszt wdrożenia i licencji",
+        cr1_2: "✓ 0 zł (jeden plik, brak opłat)",
+        cr1_3: "Wysokie abonamenty per użytkownik (np. pakiet E5 / dodatki) + koszt wdrożenia",
+        cr1_4: "20–25 USD / os. / mies. (plany standardowe)",
+        cr1_5: "0 zł (ukryte ryzyko utraty poufności)",
+        cr2_1: "Gdzie trafiają surowe dane?",
+        cr2_2: "✓ Nigdzie — 100% lokalnie w RAM",
+        cr2_3: "Chmura dostawcy i agenty na komputerach",
+        cr2_4: "Serwery dostawcy AI (wymaga umowy DPA)",
+        cr2_5: "✕ Wysyłka danych na obce serwery",
+        cr3_1: "Polskie dokumenty i identyfikatory",
+        cr3_2: "✓ Pełne wsparcie (PESEL, NIP, odmiana imion)",
+        cr3_3: "Wymaga ręcznej konfiguracji reguł przez IT",
+        cr3_4: "✕ Brak lokalnej anonimizacji",
+        cr3_5: "Słabe wsparcie dla języka polskiego",
+        cr4_1: "Przywracanie danych po odpowiedzi AI",
+        cr4_2: "✓ Tak (lokalnie, jednym kliknięciem)",
+        cr4_3: "Zazwyczaj brak (system tylko blokuje)",
+        cr4_4: "Nie dotyczy (model widzi oryginalny tekst)",
+        cr4_5: "Rzadko (słownik zapisywany na serwerze)",
+        cr5_1: "Obsługa incydentów i terminy prawne",
+        cr5_2: "✓ Tak (RODO, DORA, NIS2, AI Act + szkice pism)",
+        cr5_3: "✕ Brak (wymaga osobnych narzędzi)",
+        cr5_4: "✕ Brak",
+        cr5_5: "✕ Brak",
+        cr6_1: "Rejestr dla audytu bez danych osobowych",
+        cr6_2: "✓ Tak (łańcuch skrótów + raport PDF)",
+        cr6_3: "Logi w chmurze (często z fragmentami danych)",
+        cr6_4: "Podstawowe logi tylko w wyższych planach",
+        cr6_5: "✕ Brak",
+        cr7_1: "Praca bez działu IT i na sprzęcie prywatnym",
+        cr7_2: "✓ Natychmiastowa (również offline)",
+        cr7_3: "✕ Wymaga zarządzania urządzeniami (MDM)",
+        cr7_4: "Wymaga zarządzania kontami i płatnościami",
+        cr7_5: "Wymaga stałego dostępu do sieci",
+        s5_kicker: "05 · Gdzie sprawdzi się najlepiej",
+        s5_title: "Praktyczne zastosowania w sześciu kluczowych sektorach.",
+        sec1_t: "Ochrona zdrowia",
+        sec1_tag: "01 / Zdrowie",
+        sec1_d: "Szpitale, przychodnie i gabinety: lokalne usuwanie danych pacjentów (PESEL, rozpoznania ICD-10/11, e-recepty) oraz szybkie wsparcie w zgłoszeniach do CSIRT i UODO w razie ataku szyfrującego.",
+        sec2_t: "Edukacja i poradnie",
+        sec2_tag: "02 / Edukacja",
+        sec2_d: "Szkoły i psychologowie (według raportu Cyfrowa Szkoła 2026 aż 72% szkół w Polsce nie zatrudnia informatyka): bezpieczna redakcja opinii i dokumentów uczniów oraz kontrola wymogów AI Act bez śladu na szkolnym laptopie.",
+        sec3_t: "Samorządy i administracja",
+        sec3_tag: "03 / Administracja",
+        sec3_d: "Urzędy gmin i powiatów objęte nowelizacją ustawy o KSC od kwietnia 2026 r.: bezpieczne opracowywanie pism z pomocą AI, równoległe terminy CSIRT (24h/72h) i UODO oraz gotowe wzory pism dla mieszkańców.",
+        sec4_t: "Sektor finansowy (DORA)",
+        sec4_tag: "04 / Finanse",
+        sec4_d: "Banki spółdzielcze, SKOK-i, domy maklerskie i fintechy: wsparcie małych zespołów compliance w pilnowaniu 4-godzinnego terminu KNF, unikaniu dublowania zgłoszeń NIS2 i ochronie tajemnicy umów.",
+        sec5_t: "MŚP, kancelarie i działy HR",
+        sec5_tag: "05 / Biznes",
+        sec5_d: "Oczyszczanie CV (w tym ukrytych linków w plikach PDF), umów, faktur i tabel z danymi klientów przed analizą lub streszczaniem z wykorzystaniem zewnętrznych modeli językowych.",
+        sec6_t: "Zespoły IT i organizacje społeczne",
+        sec6_tag: "06 / IT i NGO",
+        sec6_d: "Automatyczne wychwytywanie kluczy API, tokenów dostępowych, adresów IP i haseł przed wklejeniem logów do czatu AI — przy zerowych kosztach wdrożenia i utrzymania.",
+        cta_kicker: "Następny krok",
+        cta_title: "Uruchom konsolę Safe AI w swojej przeglądarce.",
+        cta_sub: "Przetestuj 20 gotowych scenariuszy szkoleniowych albo bezpiecznie przygotuj własny dokument — całkowicie lokalnie, bez zakładania konta.",
+        cta_btn: "Otwórz aplikację Safe AI",
+        cta_note: "Bez logowania · Bez chmury · Jednoklikowe czyszczenie pamięci",
+        footer_left: "Safe AI · Projekt autorski · Lokalna konsola bezpieczeństwa danych i obsługi incydentów",
+        footer_right: "Aplikacja Safe AI działa w całości lokalnie · PL / EN · WCAG 2.2 AA+"
+      },
+      en: {
+        page_title: "Safe AI — Safe AI Workflows & Incident Response",
+        aria_main_nav: "Main navigation",
+        aria_lang_group: "Language selector",
+        aria_mobile_menu: "Open menu",
+        aria_module_tabs: "Application modules",
+        nav_diag: "01 Risk & Law",
+        nav_mod: "02 Capabilities",
+        nav_arch: "03 Security",
+        nav_comp: "04 Comparison",
+        nav_sec: "05 Use Cases",
+        nav_cta: "Launch",
+        hero_kicker: "Browser-based data protection & regulatory compliance",
+        hero_title: "Safe AI workflows and fast incident response.",
+        hero_sub: "Safe AI enables teams to use modern AI tools without risking client data or trade secrets. Everything runs locally on the user's device — scrubbing sensitive records before prompts are sent, guiding teams through GDPR, DORA, NIS2, and EU AI Act breach duties, and generating an audit-ready ledger.",
+        hero_cta_primary: "Launch Safe AI Console",
+        hero_cta_secondary: "Why is this needed?",
+        stat1_val: "100%",
+        stat1_lbl: "local processing, zero cloud",
+        stat2_val: "4 regimes",
+        stat2_lbl: "GDPR, DORA, NIS2/KSC & AI Act",
+        stat3_val: "$0",
+        stat3_lbl: "no licenses, servers, or install",
+        s1_kicker: "01 · Risk Landscape (2025–2026)",
+        s1_title: "Why organizations need a safe operational alternative today.",
+        s1_sub: "Banning AI tools outright does not remove risk — employees simply move work documents to unmanaged personal accounts. At the same time, cyber incidents, regulatory fines, and overlapping reporting deadlines have surged across Poland and the EU.",
+        k1_meta: "43% of incidents involve Shadow AI",
+        k1_val: "$4.99M",
+        k1_desc: "Average global cost of a data breach (+12% year over year). Notably, 68% of breached organizations lacked AI governance policies.",
+        k1_src: "IBM Cost of a Data Breach 2026",
+        k2_meta: "+152% incidents YoY",
+        k2_val: "260,783",
+        k2_desc: "Unique cybersecurity incidents registered by CERT Polska in 2025, alongside a record 179 ransomware attacks (nearly one every two days).",
+        k2_src: "CERT Polska Annual Report 2025",
+        k3_meta: "+363% fine volume YoY",
+        k3_val: "64.4M PLN",
+        k3_desc: "Combined total of 32 GDPR fines issued by the Polish DPA (PUODO) in 2025. Reported data breaches jumped 51% to 22,435 cases.",
+        k3_src: "Polish DPA (UODO) 2025 Annual Report",
+        k4_meta: "Sensitive data entering AI tools",
+        k4_val: "39.7%",
+        k4_desc: "Of all data movements into generative AI tools (prompts, copy-paste actions, and file uploads) involve sensitive corporate or personal information.",
+        k4_src: "Cyberhaven AI Adoption & Risk 2026",
+        reg_heading: "Four overlapping legal regimes — key deadlines and penalties",
+        reg_note: "Legal status: December 2026",
+        rt_h1: "Regulation",
+        rt_h2: "Reporting clocks",
+        rt_h3: "Authority (Poland)",
+        rt_h4: "Penalties",
+        rt_h5: "Management & operational challenge",
+        rt_r1_1: "GDPR (EU 2016/679)",
+        rt_r1_2: "72h to DPA · undue delay to individuals",
+        rt_r1_3: "PUODO (Polish DPA)",
+        rt_r1_4: "Up to €20M or 4% global turnover",
+        rt_r1_5: "Rapid risk assessment for affected individuals, maintaining an internal breach register (Art. 33(5)), and avoiding misapplied encryption exemptions.",
+        rt_r2_1: "DORA (since 17 Jan 2025)",
+        rt_r2_2: "4h from classification · +72h · +1 mo",
+        rt_r2_3: "KNF (Polish FSA)",
+        rt_r2_4: "National FSA fines · up to 1% daily turnover (critical ICT providers)",
+        rt_r2_5: "Tight 4-hour initial filing clock (RTS 2025/301) combined with proper lex specialis handling to avoid duplicate NIS2 notifications.",
+        rt_r3_1: "NIS2 / KSC (since 3 Apr 2026)",
+        rt_r3_2: "24h early · 72h notice · +1 mo final",
+        rt_r3_3: "CSIRT NASK / GOV / MON (S46)",
+        rt_r3_4: "Up to €10M or 2% revenue + executive liability",
+        rt_r3_5: "Extends mandatory cyber duties to thousands of hospitals, municipalities, and manufacturers operating without round-the-clock security teams.",
+        rt_r4_1: "EU AI Act (2024/1689)",
+        rt_r4_2: "2 / 10 / 15 days (Art. 73 serious incidents)",
+        rt_r4_3: "KRiBSI (Polish AI Commission)",
+        rt_r4_4: "Up to €35M or 7% global turnover (Art. 5)",
+        rt_r4_5: "Separating Shadow AI leaks (GDPR) from high-risk AI system failures and preventing prohibited Art. 5 practices across HR or education.",
+        s2_kicker: "02 · How Safe AI Works",
+        s2_title: "Three integrated modules built for both staff and leadership.",
+        s2_sub: "Select a module on the left to see how the console combines safe everyday AI usage with structured incident triage and audit-grade accountability.",
+        t1_num: "Module 01",
+        t1_tag: "Leak prevention",
+        t1_title: "Anonymization & Risk Screening",
+        t1_sub: "Local document scrubbing, AI Act risk checks, and one-click local restoration.",
+        t2_num: "Module 02",
+        t2_tag: "Response & clocks",
+        t2_title: "Incident Classification (Triage)",
+        t2_sub: "Statutory countdowns, ENISA scoring, 6 jurisdictions, and 6 notice drafts.",
+        t3_num: "Module 03",
+        t3_tag: "Audit evidence",
+        t3_title: "Zero-PII Audit Ledger",
+        t3_sub: "Tamper-evident activity trail, executive PDF reports, and training scenarios.",
+        m1_h3: "Safe document preparation before using external AI models",
+        m1_lead: "Staff upload a file or paste text, and the browser locally replaces sensitive details with clean placeholders. Once an external AI chat replies, original names and numbers are restored locally in one click — never leaving the device.",
+        m1_d1_k: "High-precision entity detection",
+        m1_d1_v: "Nearly 40 data categories and 13 mathematical checksum validators (PESEL, VAT/NIP, IBAN, payment cards, land registers, ICD-10/11 medical codes, API keys, passwords) plus Polish name inflections.",
+        m1_d2_k: "Native office document parsing",
+        m1_d2_v: "Reads PDFs (including hidden CV hyperlinks), DOCX, XLSX, PPTX, RTF, EML, and ZIP archives up to 15 MB directly in the browser — without uploading attachments to cloud converters.",
+        m1_d3_k: "Upfront compliance screening",
+        m1_d3_v: "Assigns document confidentiality levels and flags EU AI Act (Art. 5, Annex III) and GDPR (Art. 8–10) risks while recognizing negated clauses inside compliance policies.",
+        m1_d4_k: "Human-in-the-loop control",
+        m1_d4_v: "Industry presets, full-column masking for CSV/TSV tables, custom organizational rules, side-by-side change review, and strictly local response re-identification.",
+        m1_code_hdr: "Example of text preparation for AI",
+        m1_code: 'ORIGINAL: Patient <span class="text-crimson dark:text-crimson-dark line-through">John Miller</span>, PESEL <span class="text-crimson dark:text-crimson-dark line-through">85041201234</span>, <span class="text-crimson dark:text-crimson-dark line-through">ICD-10: F32.1</span>\nTO AI:    Patient <strong class="text-forest dark:text-forest-dark">[PERSON_1]</strong>, PESEL <strong class="text-forest dark:text-forest-dark">[PESEL_1]</strong>, <strong class="text-forest dark:text-forest-dark">[HEALTH_ART9_1]</strong>\nSTATUS:   STRICTLY CONFIDENTIAL · Medical record (GDPR Art. 9)',
+        m2_h3: "Structured decisions and deadline tracking in the first hours of a breach",
+        m2_lead: "After a data leak or ransomware attack, missed deadlines and confusion cause severe damage. This module guides teams through legal classification, tracks statutory clocks live, and drafts consistent notices for regulators and affected individuals.",
+        m2_d1_k: "6 jurisdictions & 5 profiles",
+        m2_d1_v: "Poland (PUODO, CSIRT NASK/GOV/MON, KNF), EU-wide, Germany, France, Ireland, and the Netherlands — tailored to essential/important entities, finance, public bodies, and SMEs.",
+        m2_d2_k: "Independent statutory clocks",
+        m2_d2_v: "Separates technical detection from personal-data breach confirmation, counting down 4h, 24h, 72h, 2/10/15-day, and 1-month deadlines in real time.",
+        m2_d3_k: "Regulatory precedence rules",
+        m2_d3_v: "Applies DORA lex specialis over NIS2 for financial institutions, handles GDPR encryption limits during availability loss, and distinguishes Shadow AI from AI Act Art. 73.",
+        m2_d4_k: "ENISA scoring & 6 notice drafts",
+        m2_d4_v: "Calculates objective breach severity (ENISA methodology) and drafts filings for CSIRT (24h & 72h), KNF/DORA, DPA (72h), 1-month final RCA, and individual breach notices.",
+        m2_code_hdr: "Sample classification output (Poland · Essential entity)",
+        m2_code: 'Technical clock:  CSIRT (S46) Early Warning   -> 24h\nGDPR clock:       Polish DPA / PUODO (Art. 33) -> 72h\nENISA score:      <strong class="text-forest dark:text-forest-dark">3.75 / 6.00 (HIGH RISK)</strong>\nSubject notice:   <strong class="text-crimson dark:text-crimson-dark">REQUIRED (+ ID protection guide)</strong>',
+        m3_h3: "Verifiable due diligence without accumulating personal data",
+        m3_lead: "During a regulatory inspection or security audit, documented decision trails matter most. The ledger records only aggregate statistics and cryptographic fingerprints — never storing names, IDs, or document contents.",
+        m3_d1_k: "Tamper-evident integrity",
+        m3_d1_v: "Entries link sequentially in a SHA-256 hash chain (with optional HMAC-SHA256 signing). Any later alteration of even a single character is immediately flagged.",
+        m3_d2_k: "Full offline reliability",
+        m3_d2_v: "Built-in cryptography works both via standard browser security APIs and in pure-JavaScript fallback mode when opened directly from disk without internet access.",
+        m3_d3_k: "Board-ready exports",
+        m3_d3_v: "Generates multi-page A4 PDF audit reports locally alongside JSON and formula-safe CSV exports — automatically excluding sensitive session data.",
+        m3_d4_k: "Built-in training & accessibility",
+        m3_d4_v: "Ships with 20 realistic training scenarios (healthcare, schools, banking, municipalities), an interactive guided tour, built-in self-checks, and WCAG 2.2 AA+ accessibility.",
+        m3_code_hdr: "Sample Zero-PII audit ledger record",
+        m3_code: '{ "personalDataInLog": <strong class="text-forest dark:text-forest-dark">false</strong>,\n  "documentSha256Prefix": "a94f81c0e2b7d310",\n  "hmacKeyFingerprint": "7c2e9a41b0",\n  "chainVerification": <strong class="text-forest dark:text-forest-dark">"VERIFIED"</strong> }',
+        s3_kicker: "03 · Security Guarantees",
+        s3_title: "Privacy enforced by architecture, not promised in fine print.",
+        s3_sub: "Every cloud-based proxy introduces another sub-processor, a Data Processing Agreement (DPA), and a new exposure surface. Safe AI confines the entire workflow inside the user's browser memory.",
+        a1_tag: "01 · Network isolation",
+        a1_t: "Technical block on outbound traffic",
+        a1_d: "Strict browser security rules technically prevent background network calls, external script loading, or transmission of document contents to any third-party server.",
+        a2_tag: "02 · Volatile memory",
+        a2_t: "Zero persistent traces on the device",
+        a2_d: "Documents, replacement maps, and session outputs live strictly in volatile RAM. Nothing is written to cookies or local storage — closing the tab or clicking wipe clears everything permanently.",
+        a3_tag: "03 · Output protection",
+        a3_t: "Safe printing and metadata screening",
+        a3_d: "Print and PDF views unconditionally hide panels holding raw personal data, while a metadata guard alerts users who accidentally enter names or IDs into case descriptions.",
+        a4_tag: "04 · Zero IT rollout",
+        a4_t: "Immediate start without servers or IT staff",
+        a4_d: "Runs in any modern browser — even completely offline from a single local file. Requires no servers, mobile device management (MDM), or dedicated IT administration.",
+        s4_kicker: "04 · Market Comparison",
+        s4_title: "How Safe AI compares to common alternatives.",
+        s4_sub: "Most SMEs, municipalities, and public institutions lack budgets for enterprise DLP suites or per-seat cloud rollouts. Below is a clear operational and cost comparison.",
+        ct_h1: "Criterion",
+        ct_h3: "Enterprise DLP (e.g., Purview)",
+        ct_h4: "Paid AI Plans (Business / Team)",
+        ct_h5: "Free online anonymizers",
+        cr1_1: "License & rollout cost",
+        cr1_2: "✓ $0 (single file, no fees)",
+        cr1_3: "High per-seat subscriptions (e.g., E5 / add-ons) + deployment cost",
+        cr1_4: "$20–25 / user / mo (standard seats)",
+        cr1_5: "$0 (hidden confidentiality risk)",
+        cr2_1: "Where does raw data go?",
+        cr2_2: "✓ Nowhere — 100% local in RAM",
+        cr2_3: "Vendor cloud & endpoint agents",
+        cr2_4: "AI vendor servers (requires DPA)",
+        cr2_5: "✕ Uploaded to third-party servers",
+        cr3_1: "Polish/EU IDs & documents",
+        cr3_2: "✓ Full support (PESEL, VAT, inflections)",
+        cr3_3: "Requires manual IT rule tuning",
+        cr3_4: "✕ No local anonymization",
+        cr3_5: "Weak support for Polish documents",
+        cr4_1: "Restoring data after AI replies",
+        cr4_2: "✓ Yes (locally, one click)",
+        cr4_3: "Usually none (block/warn only)",
+        cr4_4: "N/A (model sees raw text)",
+        cr4_5: "Rare (mapping stored on server)",
+        cr5_1: "Incident triage & legal deadlines",
+        cr5_2: "✓ Yes (GDPR, DORA, NIS2, AI Act + drafts)",
+        cr5_3: "✕ None (requires separate GRC tools)",
+        cr5_4: "✕ None",
+        cr5_5: "✕ None",
+        cr6_1: "Zero-PII audit ledger",
+        cr6_2: "✓ Yes (hash chain + PDF report)",
+        cr6_3: "Cloud logs (often retain data snippets)",
+        cr6_4: "Basic logs on higher tiers only",
+        cr6_5: "✕ None",
+        cr7_1: "Works without IT staff / on BYOD",
+        cr7_2: "✓ Immediately (even offline)",
+        cr7_3: "✕ Requires device management (MDM)",
+        cr7_4: "Requires account & billing admin",
+        cr7_5: "Requires constant internet",
+        s5_kicker: "05 · Practical Use Cases",
+        s5_title: "Designed for organizations on the front line of compliance.",
+        sec1_t: "Healthcare",
+        sec1_tag: "01 / Health",
+        sec1_d: "Hospitals, clinics, and practices: locally scrub patient identifiers (IDs, ICD-10/11 codes, prescriptions) and rapidly prepare CSIRT and DPA breach reports during ransomware events.",
+        sec2_t: "Education & Counseling",
+        sec2_tag: "02 / Education",
+        sec2_d: "Schools and counselors (according to the Digital School 2026 report, 72% of Polish schools employ no dedicated IT specialist): safely draft student plans and check AI Act rules without leaving traces on shared laptops.",
+        sec3_t: "Municipalities & Public Sector",
+        sec3_tag: "03 / Public",
+        sec3_d: "Local offices covered by Poland's April 2026 KSC law: safely draft official texts with AI, manage parallel CSIRT (24h/72h) and DPA clocks, and prepare citizen breach notices.",
+        sec4_t: "Financial Sector (DORA)",
+        sec4_tag: "04 / Finance",
+        sec4_d: "Cooperative banks, credit unions, brokers, and fintechs: helps lean compliance teams meet the 4-hour supervisor deadline, avoid duplicate NIS2 filings, and protect contract secrets.",
+        sec5_t: "SMEs, Law Firms & HR",
+        sec5_tag: "05 / Business",
+        sec5_d: "Scrubs CVs (including hidden links inside PDFs), contracts, invoices, and customer spreadsheets before summarizing or analyzing them with external language models.",
+        sec6_t: "IT Teams & Nonprofits",
+        sec6_tag: "06 / IT & NGO",
+        sec6_d: "Automatically catches API keys, access tokens, IP addresses, and passwords before logs are pasted into AI chats — with zero infrastructure or licensing cost.",
+        cta_kicker: "Next step",
+        cta_title: "Launch the Safe AI console in your browser.",
+        cta_sub: "Try 20 built-in training scenarios or safely prepare your own document — completely locally, with no account required.",
+        cta_btn: "Open Safe AI Application",
+        cta_note: "No login · No cloud · One-click memory wipe",
+        footer_left: "Safe AI · Original project · Local data privacy & incident response console",
+        footer_right: "Safe AI app runs 100% locally · PL / EN · WCAG 2.2 AA+"
+      }
+    };
+
+    /**
+     * Bezpieczne zapisywanie preferencji (odporne na ograniczenia iframe Google Sites).
+     */
+    function safeStorageSet(key, val) {
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+
+    function safeStorageGet(key) {
+      try { return window.localStorage.getItem(key); } catch (e) { return null; }
+    }
+
+    /**
+     * Aktualizuje etykietę i ARIA przycisku motywu zależnie od języka.
+     */
+    function updateThemeButtonLabel() {
+      const labelEl = document.getElementById("themeLabel");
+      const btnEl = document.getElementById("btnThemeToggle");
+      const isDark = document.documentElement.classList.contains("dark");
+      if (labelEl) {
+        labelEl.textContent = currentLang === "pl"
+          ? (isDark ? "Jasny" : "Ciemny")
+          : (isDark ? "Light" : "Dark");
+      }
+      if (btnEl) {
+        btnEl.setAttribute(
+          "aria-label",
+          currentLang === "pl" ? "Przełącz motyw jasny lub ciemny" : "Switch between light and dark theme"
+        );
+      }
+    }
+
+    /**
+     * Kompletny silnik zmiany języka (tłumaczy teksty, HTML i atrybuty ARIA).
+     */
+    function setLanguage(lang) {
+      try {
+        const dict = TRANSLATIONS[lang] || TRANSLATIONS.pl;
+        currentLang = lang;
+        document.documentElement.setAttribute("lang", lang);
+        document.title = dict.page_title;
+
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (Object.prototype.hasOwnProperty.call(dict, key)) {
+            el.textContent = dict[key];
+          }
+        });
+
+        document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+          const key = el.getAttribute("data-i18n-html");
+          if (Object.prototype.hasOwnProperty.call(dict, key)) {
+            el.innerHTML = dict[key];
+          }
+        });
+
+        const ariaMap = {
+          mainNav: "aria_main_nav",
+          langGroup: "aria_lang_group",
+          btnMobileMenu: "aria_mobile_menu",
+          moduleTabList: "aria_module_tabs"
+        };
+        Object.keys(ariaMap).forEach((id) => {
+          const node = document.getElementById(id);
+          if (node && dict[ariaMap[id]]) {
+            node.setAttribute("aria-label", dict[ariaMap[id]]);
+          }
+        });
+
+        const btnPL = document.getElementById("btnLangPL");
+        const btnEN = document.getElementById("btnLangEN");
+        const activeCls = ["bg-ink", "text-paper", "dark:bg-chalk", "dark:text-obsidian"];
+        const inactiveCls = ["text-ink-muted", "dark:text-chalk-muted", "hover:text-ink", "dark:hover:text-chalk"];
+
+        if (btnPL && btnEN) {
+          btnPL.classList.remove(...activeCls, ...inactiveCls);
+          btnEN.classList.remove(...activeCls, ...inactiveCls);
+          if (lang === "pl") {
+            btnPL.classList.add(...activeCls);
+            btnEN.classList.add(...inactiveCls);
+            btnPL.setAttribute("aria-pressed", "true");
+            btnEN.setAttribute("aria-pressed", "false");
+          } else {
+            btnEN.classList.add(...activeCls);
+            btnPL.classList.add(...inactiveCls);
+            btnEN.setAttribute("aria-pressed", "true");
+            btnPL.setAttribute("aria-pressed", "false");
+          }
+        }
+
+        updateThemeButtonLabel();
+        safeStorageSet("safeai_site_lang", lang);
+      } catch (err) {
+        console.error("Language switch error:", err);
+      }
+    }
+
+    /**
+     * Zmiana motywu jasny / ciemny.
+     */
+    function applyTheme(theme) {
+      try {
+        if (theme === "dark") {
+          document.documentElement.classList.add("dark");
+        } else {
+          document.documentElement.classList.remove("dark");
+        }
+        updateThemeButtonLabel();
+        safeStorageSet("safeai_site_theme", theme);
+      } catch (err) {
+        console.error("Theme apply error:", err);
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains("dark");
+      applyTheme(isDark ? "light" : "dark");
+    }
+
+    /**
+     * Obsługa zakładek trzech modułów.
+     */
+    function selectModuleTab(tabId) {
+      try {
+        activeTabId = tabId;
+        const buttons = document.querySelectorAll(".js-tab-btn");
+        const panels = document.querySelectorAll(".js-tab-panel");
+
+        buttons.forEach((btn) => {
+          const isMatch = btn.getAttribute("data-tab") === tabId;
+          btn.classList.remove(
+            "bg-paper-alt", "dark:bg-obsidian-alt",
+            "border-l-4", "border-l-forest", "dark:border-l-forest-dark",
+            "hover:bg-paper-alt/60", "dark:hover:bg-obsidian-alt/50"
+          );
+          if (isMatch) {
+            btn.classList.add("bg-paper-alt", "dark:bg-obsidian-alt", "border-l-4", "border-l-forest", "dark:border-l-forest-dark");
+            btn.setAttribute("aria-selected", "true");
+          } else {
+            btn.classList.add("hover:bg-paper-alt/60", "dark:hover:bg-obsidian-alt/50");
+            btn.setAttribute("aria-selected", "false");
+          }
+        });
+
+        panels.forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== tabId);
+        });
+      } catch (err) {
+        console.error("Tab switch error:", err);
+      }
+    }
+
+    /**
+     * Menu mobilne.
+     */
+    function toggleMobileMenu() {
+      const menu = document.getElementById("mobileMenu");
+      const btn = document.getElementById("btnMobileMenu");
+      if (!menu || !btn) return;
+      const isHidden = menu.classList.toggle("hidden");
+      btn.setAttribute("aria-expanded", String(!isHidden));
+    }
+
+    function closeMobileMenu() {
+      const menu = document.getElementById("mobileMenu");
+      const btn = document.getElementById("btnMobileMenu");
+      if (menu) menu.classList.add("hidden");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    }
+
+    /**
+     * Inicjalizacja strony po załadowaniu DOM.
+     */
+    window.addEventListener("DOMContentLoaded", () => {
+      try {
+        document.querySelectorAll(".js-app-link").forEach((link) => {
+          link.setAttribute("href", APP_URL);
+          link.setAttribute("target", OPEN_MODE);
+          if (OPEN_MODE === "_blank") {
+            link.setAttribute("rel", "noopener noreferrer");
+          } else {
+            link.removeAttribute("rel");
+          }
+        });
+
+        const savedTheme = safeStorageGet("safeai_site_theme");
+        applyTheme(savedTheme === "dark" ? "dark" : "light");
+
+        const savedLang = safeStorageGet("safeai_site_lang");
+        setLanguage(savedLang === "en" ? "en" : "pl");
+
+        selectModuleTab(activeTabId);
+      } catch (err) {
+        console.error("Page init error:", err);
+      }
+    });
+  </script>
+</body>
+</html>
