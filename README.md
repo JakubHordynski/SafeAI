@@ -317,10 +317,12 @@ Get-FileHash .\SafeAI.html -Algorithm SHA256
 
 ## 9. Public Repository Structure
 
-Engine source code, binary parsers, and web deployment code are maintained in a separate private repository. This public repository contains exclusively documentation, security policy, licensing terms, and visual assets:
+The core application source code (single-file `SafeAI.html` build, binary parsers, anonymization engine, and triage logic) is maintained in a separate private repository. This public repository contains the technical documentation, the informational project landing page, security policy, licensing terms, and visual assets:
 
 ```text
 SafeAI/
+├── landing/
+│   └── index.html              # Informational project landing page (embedded on Google Sites)
 ├── docs/
 │   └── assets/
 │       ├── header-dark.svg     # Header graphic for GitHub dark theme
@@ -329,7 +331,6 @@ SafeAI/
 ├── SECURITY.md                 # Security architecture, trust boundaries, and CVD policy
 └── README.md                   # Primary technical documentation and specification
 ```
-
 ---
 
 ## 10. License and Copyright
