@@ -1,0 +1,35 @@
+PROPRIETARY SOFTWARE LICENSE — ALL RIGHTS RESERVED
+
+Copyright (c) 2026 Jakub Hordyński. All Rights Reserved.
+
+This repository and all of its contents — including, without limitation,
+source code, single-file HTML builds, parsers, anonymization rules,
+incident triage logic, cryptographic implementations, documentation,
+diagrams, graphics, and visual assets ("the Software") — are the exclusive
+proprietary intellectual property of Jakub Hordyński ("the Author").
+
+NO LICENSE GRANTED:
+Except as strictly required by GitHub's Terms of Service for public
+repositories (solely the right to view the repository and create a fork
+within GitHub), NO license or permission of any kind is granted to any
+person or entity. Creating a fork or viewing this repository does NOT grant
+any right to use the Software.
+
+PROHIBITED ACTIONS:
+Without prior, explicit, written authorization or a separate signed license
+agreement from the Author, you may NOT, in whole or in part:
+1. Download, clone, install, execute, or run the Software (whether for
+   commercial, organizational, academic, or personal use).
+2. Copy, reproduce, modify, adapt, translate, reverse-engineer, decompile,
+   or create derivative works based on the Software.
+3. Distribute, publish, sublicense, sell, rent, lease, host, embed, or make
+   the Software available to any third party.
+4. Use any part of the Software or its documentation to train, fine-tune,
+   or evaluate machine learning or artificial intelligence models.
+5. Remove, obscure, or alter any copyright notices, attribution, or legal
+   disclaimers contained in the Software.
+
+DISCLAIMER:
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES, OR
+OTHER LIABILITY ARISING OUT OF OR IN CONNECTION WITH THE SOFTWARE.
